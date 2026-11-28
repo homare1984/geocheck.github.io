@@ -1504,6 +1504,7 @@ pre {
 }
 
 @media (max-width: 640px) {
+  .feature-photo { display: none; }
   .nav-links { display: none; }
     /* リンク非表示時はCTA自身のauto marginで右寄せ */
   .nav-cta { margin-left: auto; }
