@@ -664,6 +664,14 @@ body {
   transition: border-color 0.15s, transform 0.15s;
 }
 .col-card:hover { border-color: var(--blue); transform: translateY(-3px); }
+.col-card .vol {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--blue);
+  letter-spacing: 0.05em;
+  margin-bottom: 0.3rem;
+}
 .col-card p { margin: 0 0 0.9rem; font-size: 0.9rem; color: var(--muted); line-height: 1.8; }
 .col-more { font-size: 0.84rem; font-weight: 700; color: var(--orange); }
 .col-all { text-align: center; margin: 1.6rem 0 0; }
@@ -717,6 +725,27 @@ body {
 }
 .article-body p { color: var(--ink); line-height: 1.9; margin: 0 0 1rem; font-size: 0.95rem; }
 .article-body ul { color: var(--ink); line-height: 1.9; margin: 0 0 1rem; }
+.article-body ul li { margin-bottom: 0.5rem; }
+.cmp-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0 1.5rem;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.cmp-table th,
+.cmp-table td {
+  border: 1px solid #dbe9f1;
+  padding: 0.65rem 0.8rem;
+  text-align: left;
+  line-height: 1.6;
+}
+.cmp-table th {
+  background: #eef7fb;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.cmp-table td:first-child { font-weight: 700; white-space: nowrap; }
 .article-cta { margin: 2.6rem 0 1.4rem; text-align: center; }
 .article-cta a {
   display: inline-block;
@@ -1505,6 +1534,7 @@ pre {
 
 @media (max-width: 640px) {
   .feature-photo { display: none; }
+  .cmp-table { display: block; overflow-x: auto; font-size: 0.82rem; }
   .nav-links { display: none; }
     /* リンク非表示時はCTA自身のauto marginで右寄せ */
   .nav-cta { margin-left: auto; }
