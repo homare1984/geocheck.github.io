@@ -463,19 +463,23 @@ body {
   align-items: center;
 }
 .feature-photo {
+  position: relative;
   width: min(400px, 100%);
   margin: 0 auto;
   aspect-ratio: 1;
   border-radius: 50%;
-  overflow: hidden;
+  background: #dcedf6;
   border: 10px solid #fff;
   box-shadow: 0 24px 60px rgba(15, 18, 34, 0.18);
 }
 .feature-photo img {
+  position: absolute;
+  left: 50%;
+  bottom: -3%;
+  transform: translateX(-50%);
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width: 104%;
+  height: auto;
 }
 
 /* checkbox-style list (non-interactive) */
