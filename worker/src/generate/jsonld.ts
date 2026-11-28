@@ -33,6 +33,22 @@ function breadcrumbFromPath(finalUrl: string) {
   return { "@type": "BreadcrumbList", itemListElement: items };
 }
 
+/**
+ * LLM未使用時のフォールバック用 type推定（決定論的）。
+ * ページ構造上のシグナルからのみ推定し、内容の推測はしない。
+ */
+export function inferSchemaTypes(page: PageModel, finalUrl: string): string[] {
+  const types = new Set<string>(["WebPage", "WebSite"]);
+  if (page.orgTextFound) types.add("Organization");
+  if (page.semantic.article || page.datePublished) types.add("Article");
+  if (page.faqPairs.length > 0) types.add("FAQPage");
+  if (new URL(finalUrl).pathname.split("/").filter(Boolean).length >= 2) {
+    types.add("BreadcrumbList");
+  }
+  // Product/Service はルールベースの信頼できるシグナルが無いため推定しない
+  return [...types];
+}
+
 export function buildJsonLd(
   page: PageModel,
   recommendedTypes: string[],

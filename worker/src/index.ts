@@ -16,7 +16,7 @@ import { DeepSeekProvider } from "./llm/deepseek";
 import type { LLMProvider } from "./llm/provider";
 import { buildUserPrompt } from "./llm/prompts";
 import { SYSTEM_PROMPT } from "./security/injection";
-import { buildJsonLd } from "./generate/jsonld";
+import { buildJsonLd, inferSchemaTypes } from "./generate/jsonld";
 import { buildImprovedHtml } from "./generate/html";
 import { createTwoFilesPatch } from "diff";
 import { getCached, putCached } from "./cache";
@@ -37,25 +37,48 @@ export interface Env {
 const app = new Hono<{ Bindings: Env }>();
 
 // CORS: Pagesオリジンのみ許可（*禁止）
+// FRONTEND_ORIGIN がループバック（localhost/127.0.0.1）の場合は、
+// ローカル開発のため任意ポートのループバックオリジンも許可する
+function isLoopbackUrl(s: string): boolean {
+  try {
+    const u = new URL(s);
+    return (
+      (u.protocol === "http:" || u.protocol === "https:") &&
+      /^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname)
+    );
+  } catch {
+    return false;
+  }
+}
+
+function corsAllowed(env: Env, origin: string): string | null {
+  const list = (env.FRONTEND_ORIGIN ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (list.includes(origin)) return origin;
+  if (list.some(isLoopbackUrl) && isLoopbackUrl(origin)) return origin;
+  return null;
+}
+
 app.use("*", async (c, next) => {
-  const allowed = c.env.FRONTEND_ORIGIN ?? "";
   const origin = c.req.header("origin") ?? "";
+  const allowed = corsAllowed(c.env, origin);
   if (c.req.method === "OPTIONS") {
     return new Response(null, {
       status: 204,
-      headers:
-        allowed && origin === allowed
-          ? {
-              "access-control-allow-origin": allowed,
-              "access-control-allow-methods": "POST, GET, OPTIONS",
-              "access-control-allow-headers": "content-type",
-              "access-control-max-age": "86400",
-            }
-          : {},
+      headers: allowed
+        ? {
+            "access-control-allow-origin": allowed,
+            "access-control-allow-methods": "POST, GET, OPTIONS",
+            "access-control-allow-headers": "content-type",
+            "access-control-max-age": "86400",
+          }
+        : {},
     });
   }
   await next();
-  if (allowed && origin === allowed) {
+  if (allowed) {
     c.res.headers.set("access-control-allow-origin", allowed);
     c.res.headers.set("vary", "Origin");
   }
@@ -186,24 +209,31 @@ app.post("/api/analyze", async (c) => {
             SYSTEM_PROMPT,
             user
           );
-        } catch {
-          // リトライ
+        } catch (e) {
+          console.error(
+            `LLM attempt ${attempt + 1} failed:`,
+            e instanceof Error ? e.message : e
+          );
         }
       }
       if (!llmOut) warnings.push("LLM解析が利用できないためルール結果のみ返します");
     } else {
       warnings.push("LLMが未設定のためルール結果のみ返します");
     }
+    if (!llmOut) {
+      warnings.push("推奨Schemaはルールベース推定です");
+    }
 
+    // type選定: LLM推奨 → フォールバックでルールベース推定
+    const recommendedSchema =
+      llmOut?.recommended_schema ?? inferSchemaTypes(page, fetched.finalUrl);
     const missingInformation = [...(llmOut?.missing_information ?? [])];
-    const jsonLd = llmOut
-      ? buildJsonLd(
-          page,
-          llmOut.recommended_schema,
-          fetched.finalUrl,
-          missingInformation
-        )
-      : null;
+    const jsonLd = buildJsonLd(
+      page,
+      recommendedSchema,
+      fetched.finalUrl,
+      missingInformation
+    );
     const improved = buildImprovedHtml(page, jsonLd, fetched.finalUrl);
     const htmlDiff = createTwoFilesPatch(
       "original.html",
@@ -220,7 +250,7 @@ app.post("/api/analyze", async (c) => {
       rules,
       issues: llmOut?.issues ?? [],
       missingInformation,
-      recommendedSchema: llmOut?.recommended_schema ?? [],
+      recommendedSchema,
       jsonLd,
       improvedHtml: improved.html,
       htmlDiff,

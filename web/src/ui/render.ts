@@ -21,14 +21,14 @@ export function renderResult(r: AnalysisResult): void {
   }
   summary.append(
     el("h2", undefined, r.partial ? "解析結果（部分）" : "解析結果"),
-    chip(`Critical: ${counts.critical}`, "sev-critical"),
-    chip(`Warning: ${counts.warning}`, "sev-warning"),
-    chip(`Improvement: ${counts.improvement}`, "sev-improvement"),
-    chip(`Auto-fixable: ${fixable}`, "sev-fixable"),
-    r.cached ? chip("cached", "sev-cached") : ""
+    chip(`重大: ${counts.critical}`, "sev-critical"),
+    chip(`警告: ${counts.warning}`, "sev-warning"),
+    chip(`改善余地: ${counts.improvement}`, "sev-improvement"),
+    chip(`自動修正可能: ${fixable}`, "sev-fixable"),
+    r.cached ? chip("キャッシュ", "sev-cached") : ""
   );
   summary.append(
-    el("p", "meta", `pageType: ${r.pageType} / final: ${r.finalUrl} / prompt: ${r.promptVersion}`)
+    el("p", "meta", `ページタイプ: ${r.pageType} / 最終URL: ${r.finalUrl} / プロンプト: ${r.promptVersion}`)
   );
 
   // 4. カテゴリ別 ✓△×
@@ -68,13 +68,14 @@ export function renderResult(r: AnalysisResult): void {
   if (sorted.length === 0) list.append(el("p", undefined, "検出された問題はありません"));
   for (const issue of sorted) {
     const d = el("details", `issue sev-${issue.severity}`);
-    d.append(el("summary", undefined, `[${issue.severity}] ${issue.issue}`));
+    const sevLabel = { critical: "重大", warning: "警告", improvement: "改善余地" }[issue.severity];
+    d.append(el("summary", undefined, `[${sevLabel}] ${issue.issue}`));
     const body = el("div", "issue-body");
     body.append(
-      field("Evidence", issue.evidence),
-      field("Why it matters", issue.why_it_matters),
-      field("Recommendation", issue.recommendation),
-      el("p", "meta", `category: ${issue.category} / auto-fixable: ${issue.automatically_fixable}`)
+      field("根拠", issue.evidence),
+      field("重要な理由", issue.why_it_matters),
+      field("改善方法", issue.recommendation),
+      el("p", "meta", `カテゴリ: ${issue.category} / 自動修正可能: ${issue.automatically_fixable}`)
     );
     d.append(body);
     list.append(d);
@@ -84,7 +85,7 @@ export function renderResult(r: AnalysisResult): void {
   const schemaBody = document.getElementById("schema-body")!;
   schemaBody.replaceChildren();
   if (r.recommendedSchema.length) {
-    schemaBody.append(el("p", undefined, `推奨: ${r.recommendedSchema.join(", ")}`));
+    schemaBody.append(el("p", undefined, `推奨Schema: ${r.recommendedSchema.join(", ")}`));
   }
   const code = document.querySelector<HTMLElement>("#jsonld-code code")!;
   code.textContent = r.jsonLd ? JSON.stringify(r.jsonLd, null, 2) : "(生成なし)";
@@ -101,7 +102,7 @@ export function renderResult(r: AnalysisResult): void {
   const impTable = document.getElementById("improvements-table")!;
   impTable.replaceChildren();
   if (r.improvements.length === 0) {
-    impTable.append(el("p", undefined, "改善提案なし"));
+    impTable.append(el("p", undefined, "改善提案はありません"));
   } else {
     const t = el("table");
     const h = el("thead");

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { preprocess } from "../src/fetch/preprocess";
-import { buildJsonLd } from "../src/generate/jsonld";
+import { buildJsonLd, inferSchemaTypes } from "../src/generate/jsonld";
 import { buildImprovedHtml } from "../src/generate/html";
 import product from "../../fixtures/product.html?raw";
 import service from "../../fixtures/service.html?raw";
@@ -68,6 +68,31 @@ describe("buildJsonLd", () => {
       []
     );
     expect(ld).toBeNull();
+  });
+});
+
+describe("inferSchemaTypes (partial時フォールバック)", () => {
+  it("articleページは Article + 日付構造 を推定", () => {
+    const html = `<html><body><article><h1>t</h1><time datetime="2024-01-01"></time><p>x</p></article></body></html>`;
+    const page = preprocess(html, "https://a.example.com/blog/post");
+    const types = inferSchemaTypes(page, "https://a.example.com/blog/post");
+    expect(types).toContain("Article");
+    expect(types).toContain("BreadcrumbList");
+    expect(types).not.toContain("Product");
+    expect(types).not.toContain("FAQPage");
+  });
+
+  it("Q&Aがあるページは FAQPage を推定", () => {
+    const page = preprocess(faq, "https://cloudbooks.example.com/faq");
+    const types = inferSchemaTypes(page, "https://cloudbooks.example.com/faq");
+    expect(types).toContain("FAQPage");
+    expect(types).toContain("Organization"); // CloudBooks Inc.
+  });
+
+  it("浅いパスでは BreadcrumbList を推定しない", () => {
+    const html = `<html><body><main><h1>t</h1><p>x</p></main></body></html>`;
+    const page = preprocess(html, "https://x.example.com/");
+    expect(inferSchemaTypes(page, "https://x.example.com/")).not.toContain("BreadcrumbList");
   });
 });
 

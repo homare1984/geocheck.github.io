@@ -1,24 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GEO Analyzer — Make your website easier for AI to understand</title>
+<title>GEO Analyzer — AIに理解されやすいサイトにする診断ツール</title>
 <link rel="stylesheet" href="./src/styles.css">
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 <header>
   <h1>GEO Analyzer</h1>
-  <p class="tagline">Make your website easier for AI to understand.</p>
+  <p class="tagline">あなたのサイトをAIに理解されやすくする診断ツール</p>
 </header>
 
 <main>
   <form id="analyze-form">
-    <label for="url-input">Website URL</label>
+    <label for="url-input">ウェブサイトのURL</label>
     <div class="input-row">
       <input id="url-input" type="url" placeholder="https://example.com/service" required>
-      <button type="submit" id="analyze-btn">Analyze</button>
+      <button type="submit" id="analyze-btn">解析する</button>
     </div>
     <div id="turnstile-widget"></div>
   </form>
@@ -36,21 +36,21 @@
     <section id="schema"><h2>推奨Schema / 生成JSON-LD</h2>
       <div id="schema-body"></div>
       <pre id="jsonld-code"><code></code></pre>
-      <button type="button" id="copy-jsonld">Copy JSON-LD</button>
+      <button type="button" id="copy-jsonld">JSON-LDをコピー</button>
     </section>
     <section id="improved">
       <h2>生成HTML</h2>
       <div class="tabs">
-        <button type="button" data-tab="preview" class="tab active">Preview</button>
-        <button type="button" data-tab="code" class="tab">Code</button>
-        <button type="button" data-tab="diff" class="tab">Diff</button>
+        <button type="button" data-tab="preview" class="tab active">プレビュー</button>
+        <button type="button" data-tab="code" class="tab">コード</button>
+        <button type="button" data-tab="diff" class="tab">差分</button>
       </div>
       <iframe id="html-preview" sandbox="" title="improved html preview"></iframe>
       <pre id="html-code" hidden><code></code></pre>
       <pre id="html-diff" hidden><code></code></pre>
       <div class="actions">
-        <button type="button" id="copy-html">Copy HTML</button>
-        <button type="button" id="download-html">Download HTML</button>
+        <button type="button" id="copy-html">HTMLをコピー</button>
+        <button type="button" id="download-html">HTMLをダウンロード</button>
       </div>
     </section>
     <section id="improvements"><h2>Before / After</h2><div id="improvements-table"></div></section>

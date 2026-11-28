@@ -39,7 +39,8 @@ export async function fetchUrl(
   rawUrl: string,
   deps: FetcherDeps = {}
 ): Promise<FetchResult> {
-  const httpFetch = deps.httpFetch ?? fetch;
+  // workerdではfetchのthis参照が外れるとillegal invocationになるためbindする
+  const httpFetch = (deps.httpFetch ?? fetch).bind(globalThis);
   const dohQuery = deps.dohQuery ?? realDohQuery;
   const timeoutMs = deps.timeoutMs ?? FETCH_TIMEOUT_MS;
   const maxBytes = deps.maxBytes ?? MAX_FETCH_BYTES;

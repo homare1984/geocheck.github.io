@@ -380,7 +380,9 @@ LLMに**JSON-LD全体を書かせない**。
 禁止事項：
 - BreadcrumbListの推測生成（既存マークアップ or URLパス構造からのみ）
 - FAQPageの推測生成（本文に明示的なQ&Aが存在する場合のみ）
-- LLM失敗時（`partial: true`）は `jsonLd: null`
+- LLM失敗時（`partial: true`）は `inferSchemaTypes`（ページ構造シグナルのみの
+  決定論的推定）でtypeを選定して生成する。`warnings` に「推奨Schemaは
+  ルールベース推定です」を追加する
 
 
 # 10. 改善HTML生成仕様

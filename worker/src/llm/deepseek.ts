@@ -9,12 +9,17 @@ interface ChatCompletion {
 }
 
 export class DeepSeekProvider implements LLMProvider {
+  private httpFetch: typeof fetch;
+
   constructor(
     private apiKey: string,
-    private httpFetch: typeof fetch = fetch,
+    httpFetch: typeof fetch = fetch,
     private timeoutMs = LLM_TIMEOUT_MS,
     private baseUrl = "https://api.deepseek.com/chat/completions"
-  ) {}
+  ) {
+    // workerdではfetchのthis参照が外れるとillegal invocationになるためbindする
+    this.httpFetch = httpFetch.bind(globalThis);
+  }
 
   async generateJSON<T>(
     schema: ZodType<T, ZodTypeDef, unknown>,
