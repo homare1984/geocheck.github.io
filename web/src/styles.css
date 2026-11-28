@@ -1087,7 +1087,6 @@ pre {
 
 @media (max-width: 640px) {
   .nav-links { display: none; }
-  .engine-name { flex-basis: 4.5rem; font-size: 0.8rem; }
   .ering svg { width: 48px; height: 48px; }
   .ering b { top: 16px; font-size: 0.72rem; }
   .ering-report { min-width: 80px; }

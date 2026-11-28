@@ -33,10 +33,4 @@ export async function analyze(
   return body as AnalysisResult;
 }
 
-export async function sendSurvey(answer: "yes" | "no"): Promise<void> {
-  await fetch(`${API_BASE}/api/survey`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ answer }),
-  }).catch(() => {});
-}
+
