@@ -96,9 +96,10 @@ body {
 .nav-links {
   display: flex;
   gap: 1.9rem;
-  margin-left: auto;
   margin-right: 2rem;
 }
+/* CTAのauto marginで右寄せ（モバイルでnav-linksが消えても右端に保つ） */
+.nav-cta { margin-left: auto; }
 .nav-links a {
   color: var(--muted);
   text-decoration: none;
