@@ -84,7 +84,7 @@ export function renderResult(r: AnalysisResult): void {
   engineWrap.replaceChildren();
   for (const { engine, score } of engineScores) {
     const ring = el("div", "ering-report");
-    ring.innerHTML = `${ringSvg(score, 88, 8, scoreColor(score))}<b>${score}</b>`;
+    ring.innerHTML = `${ringSvg(score, 104, 10, scoreColor(score))}<b>${score}</b>`;
     ring.append(el("span", undefined, engine));
     engineWrap.append(ring);
   }
