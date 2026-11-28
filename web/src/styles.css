@@ -593,10 +593,10 @@ body {
   box-shadow: 0 16px 40px rgba(15, 18, 34, 0.1);
 }
 .price-card.featured {
-  background: var(--navy);
-  border-color: var(--navy);
+  background: var(--blue);
+  border-color: var(--blue);
   color: #fff;
-  box-shadow: 0 18px 44px rgba(40, 70, 130, 0.35);
+  box-shadow: 0 18px 44px rgba(69, 175, 204, 0.35);
 }
 .plan-name {
   font-size: 1.05rem;
@@ -673,7 +673,7 @@ body {
 .cta-banner {
   max-width: 1060px;
   margin: 0 auto;
-  background: linear-gradient(120deg, var(--navy), #31638f 55%, var(--blue));
+  background: linear-gradient(120deg, var(--blue), #6cc2da 55%, #a2d7e5);
   border-radius: 26px;
   padding: 3rem 3.5rem;
   display: flex;
@@ -683,7 +683,7 @@ body {
   flex-wrap: wrap;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 24px 60px rgba(40, 70, 130, 0.35);
+  box-shadow: 0 24px 60px rgba(69, 175, 204, 0.3);
 }
 .cta-banner::after {
   content: "";
@@ -694,7 +694,7 @@ body {
   border-radius: 50%;
 }
 .cta-text h2 { color: #fff; font-size: clamp(1.3rem, 3vw, 1.9rem); font-weight: 900; margin: 0 0 0.4rem; }
-.cta-text p { color: #c5ccff; margin: 0; font-size: 0.95rem; }
+.cta-text p { color: #eaf7fb; margin: 0; font-size: 0.95rem; }
 .cta-banner-btn {
   position: relative;
   z-index: 1;
@@ -714,8 +714,8 @@ body {
 
 /* Footer */
 .site-footer {
-  background: var(--navy);
-  color: #9fb3d9;
+  background: var(--lavender);
+  color: var(--muted);
   padding: 3.5rem 1.5rem 0;
 }
 .footer-inner {
@@ -727,22 +727,24 @@ body {
   padding-bottom: 2.5rem;
 }
 .footer-brand p { font-size: 0.84rem; margin: 0.8rem 0 0; max-width: 300px; }
-.footer-col h4 { color: #fff; font-size: 0.9rem; margin: 0 0 0.9rem; }
+.brand.white { color: var(--navy); }
+.footer-col h4 { color: var(--navy); font-size: 0.9rem; margin: 0 0 0.9rem; }
 .footer-col a {
   display: block;
-  color: #8b91b5;
+  color: var(--muted);
   text-decoration: none;
   font-size: 0.84rem;
   margin-bottom: 0.5rem;
 }
-.footer-col a:hover { color: #fff; }
+.footer-col a:hover { color: var(--blue); }
 .footer-copy {
   max-width: 1060px;
   margin: 0 auto;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--border);
   padding: 1.4rem 0 2rem;
   font-size: 0.78rem;
   text-align: center;
+  color: #98a2b3;
 }
 
 /* ============ Report view ============ */
