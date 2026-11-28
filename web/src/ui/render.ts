@@ -205,12 +205,47 @@ export function renderResult(r: AnalysisResult): void {
   document.querySelector<HTMLElement>("#html-diff code")!.textContent =
     r.htmlDiff ?? "(差分なし)";
 
-  // ===== improvements =====
+  // ===== Before / After: 変化したチェック + 変更一覧 =====
   const impTable = document.getElementById("improvements-table")!;
   impTable.replaceChildren();
-  if (r.improvements.length === 0) {
-    impTable.append(el("p", undefined, "改善提案はありません"));
+
+  const afterById = new Map((r.afterRules ?? []).map((x) => [x.id, x]));
+  const changed = r.rules
+    .map((before) => ({ before, after: afterById.get(before.id) }))
+    .filter(
+      (x): x is { before: RuleResult; after: RuleResult } =>
+        x.after !== undefined && x.after.status !== x.before.status
+    );
+
+  if (changed.length > 0) {
+    impTable.append(
+      el("p", "ba-lead", `改善コードを適用すると ${changed.length} 件のチェックが改善されます`)
+    );
+    const diffList = el("div", "ba-diff");
+    for (const { before, after } of changed) {
+      const rowEl = el("div", "ba-diff-row");
+      rowEl.append(
+        el("span", `st st-${before.status}`, statusIcon(before.status)),
+        el("span", "st-arrow", "→"),
+        el("span", `st st-${after.status}`, statusIcon(after.status)),
+        el("span", "st-name", before.id),
+        el("span", "st-ev", before.evidence)
+      );
+      diffList.append(rowEl);
+    }
+    impTable.append(diffList);
   } else {
+    impTable.append(
+      el("p", "ba-lead", "自動修正で変化するチェックはありません")
+    );
+  }
+
+  if (r.improvements.length > 0) {
+    impTable.append(el("h3", "ba-sub", "適用・推奨される変更の内訳"));
+  }
+  if (r.improvements.length === 0 && changed.length === 0) {
+    impTable.append(el("p", undefined, "改善提案はありません"));
+  } else if (r.improvements.length > 0) {
     const t = el("table");
     const h = el("thead");
     const labels = ["変更項目", "変更理由", "期待される効果"];
@@ -278,9 +313,16 @@ function field(label: string, value: string): HTMLElement {
   return div;
 }
 
+function statusIcon(status: RuleResult["status"]): string {
+  return status === "pass" ? "✓" : status === "warn" ? "△" : "×";
+}
+
 function ruleItem(rule: RuleResult): HTMLElement {
-  const icon = rule.status === "pass" ? "✓" : rule.status === "warn" ? "△" : "×";
-  return el("li", `rule-${rule.status}`, `${icon} ${rule.id} — ${rule.evidence}`);
+  return el(
+    "li",
+    `rule-${rule.status}`,
+    `${statusIcon(rule.status)} ${rule.id} — ${rule.evidence}`
+  );
 }
 
 export function showError(code: string, message: string): void {
