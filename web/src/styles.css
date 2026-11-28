@@ -171,6 +171,29 @@ body {
   line-height: 1.9;
 }
 
+/* Floating AI icons in hero background */
+.hero-deco {
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(15, 18, 34, 0.06);
+  z-index: 0;
+  pointer-events: none;
+  animation: bob 6s ease-in-out infinite;
+}
+.hero-deco svg { width: 26px; height: 26px; opacity: 0.85; }
+.deco-1 { top: 5%; left: 46%; animation-delay: 0.4s; }
+.deco-2 { top: 3%; right: 3%; animation-delay: 1.2s; animation-duration: 7s; }
+.deco-3 { bottom: 9%; left: 2%; animation-delay: 0.8s; }
+.deco-4 { bottom: 5%; right: 6%; animation-delay: 1.6s; animation-duration: 5.4s; }
+.deco-6 { bottom: 24%; left: 45.5%; animation-delay: 1s; animation-duration: 5.8s; }
+
 /* Analyze card (left) */
 .analyze-card {
   background: #fff;
@@ -1214,6 +1237,12 @@ pre {
 
 @media (max-width: 900px) {
   .hero-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+  .hero-deco { width: 42px; height: 42px; border-radius: 13px; }
+  .hero-deco svg { width: 21px; height: 21px; }
+  .deco-1, .deco-6 { display: none; }
+  .deco-2 { top: 1.5%; right: 2%; }
+  .deco-3 { bottom: 1%; left: 1%; }
+  .deco-4 { bottom: 0.5%; right: 3%; }
   .analyze-card { max-width: none; }
   .feature-wrap { grid-template-columns: 1fr; }
   .services-wrap { grid-template-columns: 1fr; }
