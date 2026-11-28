@@ -1152,6 +1152,92 @@ body {
   margin: 0 0 1.2rem;
 }
 
+/* Contact form */
+.contact-form {
+  background: #fff;
+  border: 1px solid #dbe9f1;
+  border-radius: 18px;
+  padding: 1.8rem;
+  margin-top: 1.6rem;
+}
+.cf-field { margin-bottom: 1.2rem; }
+.cf-field label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.45rem;
+}
+.cf-req {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--orange);
+  border-radius: 4px;
+  padding: 0.15rem 0.45rem;
+  margin-left: 0.4rem;
+  vertical-align: 2px;
+}
+.cf-opt {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: #eef2f6;
+  border-radius: 4px;
+  padding: 0.15rem 0.45rem;
+  margin-left: 0.4rem;
+  vertical-align: 2px;
+}
+.cf-field input,
+.cf-field select,
+.cf-field textarea {
+  width: 100%;
+  border: 1.5px solid #d5e3ec;
+  border-radius: 10px;
+  padding: 0.75rem 0.95rem;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: var(--ink);
+  background: #fafdfe;
+  transition: border-color 0.15s;
+}
+.cf-field input:focus,
+.cf-field select:focus,
+.cf-field textarea:focus {
+  outline: none;
+  border-color: var(--blue);
+}
+.cf-field textarea { resize: vertical; }
+.cf-honeypot {
+  position: absolute;
+  left: -9999px;
+  opacity: 0;
+  pointer-events: none;
+}
+.cf-status { font-size: 0.9rem; font-weight: 700; margin: 0 0 1rem; }
+.cf-status.ok { color: #15803d; }
+.cf-status.ng { color: var(--danger, #dc2626); }
+.cf-submit {
+  font-family: var(--font-round);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 999px;
+  padding: 0.85rem 2.6rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--orange);
+  cursor: pointer;
+  transition: background 0.15s, transform 0.05s;
+  box-shadow: 0 8px 20px rgba(240, 144, 65, 0.35);
+}
+.cf-submit:hover { background: var(--orange-dark); }
+.cf-submit:active { transform: translateY(1px); }
+.cf-submit:disabled { background: #98a2b3; box-shadow: none; cursor: not-allowed; }
+.cf-note { font-size: 0.78rem; color: #98a2b3; margin: 0.9rem 0 0; }
+
 /* Loading */
 #loading {
   padding: 4rem 0;

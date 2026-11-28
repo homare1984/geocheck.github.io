@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お問い合わせ | GEOcheck</title>
+<meta name="description" content="GEOcheckへのお問い合わせ。診断結果・機能・ご利用方法に関するご質問はこちらから。">
+<link rel="canonical" href="https://geocheck.github.io/contact/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="お問い合わせ | GEOcheck">
+<meta property="og:description" content="GEOcheckへのお問い合わせはこちらから。">
+<meta property="og:image" content="https://geocheck.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://geocheck.github.io/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../src/styles.css">
+</head>
+<body>
+
+<nav class="topnav topnav--bare">
+  <a class="brand" href="../index.html">
+    <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#45afcc" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#45afcc"/></svg>
+    GEOcheck
+  </a>
+  <a class="nav-cta" href="../index.html">無料で診断</a>
+</nav>
+
+<main class="colpage">
+  <nav class="crumbs"><a href="../index.html">トップ</a> / お問い合わせ</nav>
+  <h1>お問い合わせ</h1>
+  <p class="col-lead">診断結果や機能についてのご質問、ご意見はこちらからお送りください。</p>
+
+  <form id="contact-form" class="contact-form" novalidate>
+    <!-- Formspree: https://formspree.io/f/{FORM_ID} に差し替え -->
+    <div class="cf-field">
+      <label for="cf-name">お名前 <span class="cf-opt">任意</span></label>
+      <input id="cf-name" name="name" type="text" autocomplete="name" maxlength="80">
+    </div>
+    <div class="cf-field">
+      <label for="cf-email">メールアドレス <span class="cf-req">必須</span></label>
+      <input id="cf-email" name="email" type="email" autocomplete="email" required>
+    </div>
+    <div class="cf-field">
+      <label for="cf-subject">件名 <span class="cf-req">必須</span></label>
+      <select id="cf-subject" name="subject" required>
+        <option value="">選択してください</option>
+        <option value="診断結果について">診断結果について</option>
+        <option value="機能・使い方について">機能・使い方について</option>
+        <option value="不具合の報告">不具合の報告</option>
+        <option value="料金・プランについて">料金・プランについて</option>
+        <option value="その他">その他</option>
+      </select>
+    </div>
+    <div class="cf-field">
+      <label for="cf-message">お問い合わせ内容 <span class="cf-req">必須</span></label>
+      <textarea id="cf-message" name="message" rows="7" maxlength="2000" required></textarea>
+    </div>
+    <input type="text" name="_gotcha" class="cf-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p id="cf-status" class="cf-status" role="status" hidden></p>
+    <button type="submit" id="cf-submit" class="cf-submit">送信する&nbsp;→</button>
+    <p class="cf-note">送信内容はお問い合わせ対応の目的にのみ使用します。</p>
+  </form>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand white">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#7fc8dc" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#7fc8dc"/></svg>
+        GEOcheck
+      </span>
+      <p>AI検索時代のサイト診断ツール。あなたのサイトをAIに「理解される」形へ。</p>
+    </div>
+    <div class="footer-col">
+      <h4>機能</h4>
+      <a href="../index.html#features">GEOスコア診断</a>
+      <a href="../index.html#services">コード自動生成</a>
+      <a href="../index.html#pricing">料金プラン</a>
+    </div>
+    <div class="footer-col">
+      <h4>サポート</h4>
+      <a href="../index.html#faq">よくある質問</a>
+      <a href="../column/">GEOコラム</a>
+      <a href="./">お問い合わせ</a>
+    </div>
+  </div>
+  <div class="footer-copy">© 2026 GEOcheck</div>
+</footer>
+
+<script>
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/FORMSPREE_FORM_ID";
+const form = document.getElementById("contact-form");
+const status = document.getElementById("cf-status");
+const submitBtn = document.getElementById("cf-submit");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!form.checkValidity()) {
+    form.reportValidity();
+    return;
+  }
+  status.hidden = false;
+  status.className = "cf-status";
+  status.textContent = "送信中…";
+  submitBtn.disabled = true;
+  try {
+    const res = await fetch(FORMSPREE_ENDPOINT, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body: new FormData(form),
+    });
+    if (!res.ok) throw new Error(String(res.status));
+    status.classList.add("ok");
+    status.textContent = "送信しました。内容を確認のうえ、必要に応じてご連絡いたします。";
+    form.reset();
+  } catch {
+    status.classList.add("ng");
+    status.textContent = "送信に失敗しました。時間をおいて再度お試しください。";
+  } finally {
+    submitBtn.disabled = false;
+  }
+});
+</script>
+
+</body>
+</html>
