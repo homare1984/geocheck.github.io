@@ -258,6 +258,32 @@ body {
 #analyze-btn:active { transform: translateY(1px); }
 #analyze-btn:disabled { background: #98a2b3; box-shadow: none; cursor: not-allowed; }
 .hero-note { color: #98a2b3; font-size: 0.76rem; margin: 0.7rem 0 0; text-align: center; }
+
+.hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hero-badges li {
+  font-family: var(--font-round);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--blue);
+  background: #fff;
+  border: 1.5px solid #c8e3ef;
+  border-radius: 999px;
+  padding: 0.4rem 0.95rem 0.4rem 0.7rem;
+  box-shadow: 0 3px 10px rgba(60, 140, 180, 0.08);
+}
+.hero-badges li::before {
+  content: "✓";
+  color: var(--orange);
+  font-weight: 900;
+  margin-right: 0.35rem;
+}
 #turnstile-widget { margin-top: 0.8rem; display: flex; justify-content: center; }
 
 /* Dashboard mockup (right) */
