@@ -807,31 +807,35 @@ body {
 .plan-btn.solid:hover { background: #eef0ff; }
 
 /* CTA */
-.cta-banner-wrap { padding: 2.5rem 1.5rem 5rem; }
-.cta-simple { max-width: 640px; margin: 0 auto; text-align: center; }
+.cta-banner-wrap { padding-bottom: 5rem; }
+.cta-simple {
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
 .cta-simple-text {
   color: var(--muted);
   font-size: 0.95rem;
-  line-height: 2;
   margin: 0 0 1.6rem;
 }
 .cta-simple-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+  display: inline-block;
   border: 0;
   border-radius: 999px;
-  padding: 0.95rem 2.6rem;
+  padding: 0.9rem 2.6rem;
   font-size: 1rem;
   font-weight: 700;
   font-family: var(--font-round);
   color: #fff;
-  background: var(--blue);
+  background: var(--orange);
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(69, 175, 204, 0.35);
-  transition: transform 0.1s, background 0.15s;
+  box-shadow: 0 8px 20px rgba(240, 144, 65, 0.35);
+  transition: background 0.15s, transform 0.05s;
 }
-.cta-simple-btn:hover { background: var(--blue-dark); transform: translateY(-2px); }
+.cta-simple-btn:hover { background: var(--orange-dark); }
+.cta-simple-btn:active { transform: translateY(1px); }
 
 /* Footer */
 .site-footer {
