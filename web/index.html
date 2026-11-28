@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GEOcheck — AI検索に選ばれるサイトを作る診断ツール</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./src/styles.css">
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
@@ -11,24 +14,29 @@
 
 <nav class="topnav">
   <a class="brand" href="#" id="brand-link">
-    <span class="brand-mark">◎</span> GEOcheck
+    <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#3747f5" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#3747f5"/></svg>
+    GEOcheck
   </a>
   <div class="nav-links">
     <a href="#features">機能</a>
-    <a href="#how-it-works">使い方</a>
-    <a href="#why">強み</a>
+    <a href="#services">できること</a>
+    <a href="#faq">FAQ</a>
+    <a href="#pricing">料金</a>
   </div>
+  <button type="button" class="nav-cta" id="nav-cta">無料で診断</button>
 </nav>
 
 <!-- ============ LANDING VIEW ============ -->
 <div id="landing">
 
   <section class="hero">
+    <div class="dots dots-tl"></div>
+    <div class="dots dots-br"></div>
     <div class="hero-grid">
       <div class="hero-left">
         <p class="hero-eyebrow">Generative Engine Optimization</p>
         <h1 class="hero-title">
-          AI検索に、<br><span class="accent">選ばれる</span>サイトを作る。
+          AI検索に、<br><span class="accent squiggle">選ばれる</span>サイトを作る。
         </h1>
         <p class="hero-sub">
           ChatGPT・Claude・Gemini・Grok・DeepSeek。<br>
@@ -39,7 +47,9 @@
         <form id="analyze-form" class="hero-form">
           <div class="analyze-card">
             <div class="analyze-head">
-              <span class="analyze-icon">🔎</span>
+              <span class="analyze-icon">
+                <svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="#3747f5" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="#3747f5" stroke-width="2" stroke-linecap="round"/></svg>
+              </span>
               <div class="analyze-headtext">
                 <strong>あなたのURLを解析</strong>
                 <small>AI視認性スコアを今すぐ取得</small>
@@ -58,7 +68,9 @@
         <div class="dash-card">
           <div class="dash-head">
             <div class="dash-title">
-              <span class="dash-icon">📈</span>
+              <span class="dash-icon">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M3 17L9 11L13 15L21 7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7H21V13" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
               <div>
                 <strong>AI Visibility Scan</strong>
                 <small>Real-time GEO Score</small>
@@ -108,100 +120,241 @@
             </div>
           </div>
           <div class="dash-stats">
-            <div class="dstat"><b>24/7</b><small>スキャン</small></div>
             <div class="dstat"><b>20+</b><small>チェック項目</small></div>
+            <div class="dstat"><b>6</b><small>カテゴリ</small></div>
             <div class="dstat"><b>5</b><small>AIエンジン</small></div>
           </div>
         </div>
         <div class="float-chip chip-a">✓ JSON-LD 自動生成</div>
         <div class="float-chip chip-b">✓ 改善HTML 出力</div>
-        <div class="dash-dots"><span></span><span class="on"></span><span></span><span></span></div>
       </div>
     </div>
   </section>
 
-  <section class="engine-strip-wrap">
-    <p class="strip-caption">主要なAI検索エンジンからの「読み取りやすさ」を診断</p>
-    <div class="engine-strip">
-      <span class="engine-badge">ChatGPT</span>
-      <span class="engine-badge">Claude</span>
-      <span class="engine-badge">Gemini</span>
-      <span class="engine-badge">Grok</span>
-      <span class="engine-badge">DeepSeek</span>
+  <!-- trusted strip -->
+  <section class="trusted">
+    <p class="strip-caption">主要なAI検索エンジンへの対応度を一括診断</p>
+    <div class="logo-strip">
+      <span class="logo-word">ChatGPT</span>
+      <span class="logo-word">Claude</span>
+      <span class="logo-word">Gemini</span>
+      <span class="logo-word">Grok</span>
+      <span class="logo-word">DeepSeek</span>
     </div>
   </section>
 
+  <!-- features 2x2 -->
   <section class="lp-section lavender" id="features">
-    <div class="lp-inner">
-      <h2 class="lp-title">診断だけで終わらない。<br><span class="accent">修正コード</span>まで生成します</h2>
-      <p class="lp-sub">多くのGEOツールは「問題の指摘」で止まります。GEOcheckはその先へ — そのまま貼れるコードを出力します。</p>
+    <div class="dots dots-tr"></div>
+    <div class="lp-inner feature-wrap">
+      <div class="feature-text">
+        <h2 class="lp-title left">
+          診断で終わらない。<br><span class="accent">修正コード</span>まで生成
+        </h2>
+        <p class="lp-desc">
+          多くのGEOツールは「問題の指摘」で止まります。GEOcheckはその先へ。
+          そのまま貼れるJSON-LDと改善済みHTMLを出力し、差分まで確認できます。
+        </p>
+        <button type="button" class="pill-btn" id="cta-scroll-top">無料で診断する</button>
+      </div>
       <div class="feature-grid">
-        <div class="feature-card">
-          <div class="fc-icon">🔍</div>
-          <h3>問題を検出</h3>
-          <p>title・meta・見出し階層・構造化データ・著者/組織情報・日付・外部参照などを機械的にチェックします。</p>
-        </div>
-        <div class="feature-card">
-          <div class="fc-icon">📋</div>
-          <h3>根拠を提示</h3>
-          <p>「なぜ問題か」を実際のHTMLの中身を根拠に説明。スコアだけのブラックボックス診断ではありません。</p>
-        </div>
         <div class="feature-card highlight">
-          <div class="fc-icon">⚡</div>
+          <div class="fc-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14H11L10 22L20 9H13L13 2Z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </div>
           <h3>改善コードを生成</h3>
-          <p>JSON-LD構造化データと改善済みHTMLをそのまま使える形で出力。コピー・ダウンロード・差分確認ができます。</p>
+          <p>JSON-LD構造化データと改善済みHTMLをそのまま使える形で出力。</p>
         </div>
         <div class="feature-card">
-          <div class="fc-icon">🛡️</div>
+          <div class="fc-icon">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="#3747f5" stroke-width="1.8"/><path d="M15.5 15.5L21 21" stroke="#3747f5" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+          <h3>問題を検出</h3>
+          <p>title・meta・見出し・構造化データ・著者情報など20項目以上を機械判定。</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M9 12L11 14L15 10" stroke="#3747f5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="3" width="16" height="18" rx="2" stroke="#3747f5" stroke-width="1.8"/></svg>
+          </div>
+          <h3>根拠を提示</h3>
+          <p>「なぜ問題か」を実際のHTMLを根拠に説明。ブラックボックスではありません。</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3L20 6V11C20 16 16.5 19.5 12 21C7.5 19.5 4 16 4 11V6L12 3Z" stroke="#3747f5" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12L11 14L15 10" stroke="#3747f5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
           <h3>事実を捏造しない</h3>
-          <p>元サイトに存在しない情報は勝手に書き足しません。足りない情報は「不足情報」として明示します。</p>
+          <p>存在しない情報は書き足しません。不足情報は明示して返します。</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="lp-section" id="how-it-works">
+  <!-- services list -->
+  <section class="lp-section" id="services">
+    <div class="dots dots-bl"></div>
+    <div class="lp-inner services-wrap">
+      <div class="services-left">
+        <h2 class="lp-title left">
+          サイトのどこを<br><span class="accent squiggle">最適化</span>するか
+        </h2>
+        <div class="service-list">
+          <div class="service-item active">
+            <div>
+              <h3>構造化データ（JSON-LD）</h3>
+              <p>WebPage・Article・Organization・FAQPageなど、ページに合った型を自動生成。</p>
+            </div>
+            <span class="service-arrow">→</span>
+          </div>
+          <div class="service-item">
+            <div>
+              <h3>メタ情報・見出し構造</h3>
+              <p>title・description・h1階層をAIが解釈しやすい形に修正。</p>
+            </div>
+            <span class="service-arrow">→</span>
+          </div>
+          <div class="service-item">
+            <div>
+              <h3>エンティティの明確化</h3>
+              <p>著者・組織・日付など「誰が・いつ書いたか」のシグナルを補強。</p>
+            </div>
+            <span class="service-arrow">→</span>
+          </div>
+          <div class="service-item">
+            <div>
+              <h3>改善HTML出力</h3>
+              <p>修正済みHTMLをプレビュー・差分付きでコピー＆ダウンロード。</p>
+            </div>
+            <span class="service-arrow">→</span>
+          </div>
+        </div>
+      </div>
+      <div class="services-right">
+        <div class="mini-card score-card">
+          <div class="mini-head">
+            <span class="mini-icon">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M3 17L9 11L13 15L21 7" stroke="#3747f5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <small>GEO Score Tracking</small>
+          </div>
+          <b>+42<span>pt</span></b>
+          <div class="mini-bar"><div class="mini-fill"></div></div>
+          <small class="mini-cap">構造化データ追加後の改善イメージ</small>
+        </div>
+        <div class="mini-card check-card">
+          <div class="chk"><span class="chk-mark">✓</span> メタ情報 最適化済み</div>
+          <div class="chk"><span class="chk-mark">✓</span> JSON-LD 5type生成</div>
+          <div class="chk"><span class="chk-mark">✓</span> 見出し階層 修正</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ (testimonial-style cards) -->
+  <section class="lp-section lavender" id="faq">
     <div class="lp-inner">
-      <h2 class="lp-title">3ステップで<span class="accent">完了</span></h2>
-      <div class="steps">
-        <div class="step">
-          <div class="step-num">1</div>
-          <h3>URLを入力</h3>
-          <p>診断したいページのURLを入れてボタンを押すだけ。登録もログインも不要です。</p>
+      <h2 class="lp-title">よくある<span class="accent">質問</span></h2>
+      <div class="faq-grid">
+        <div class="faq-card">
+          <div class="faq-q">Q.</div>
+          <h3>SEOと何が違うの？</h3>
+          <p>SEOは検索結果の「順位」を目指します。GEOはChatGPT等のAIが回答を生成する際に、あなたのサイトを引用・参照してもらうための最適化です。</p>
+          <div class="faq-tag">基本概念</div>
         </div>
-        <div class="step-arrow">→</div>
-        <div class="step">
-          <div class="step-num">2</div>
-          <h3>AIが診断</h3>
-          <p>機械チェック＋LLM診断で、AIエンジンからの「読み取りやすさ」を多角的に評価します。</p>
+        <div class="faq-card">
+          <div class="faq-q">Q.</div>
+          <h3>生成コードは安全？</h3>
+          <p>生成物はすべて決定論的ルールで変換されます。AIにHTMLを書かせない設計なので、存在しない情報が混入しません。不足情報は明示されます。</p>
+          <div class="faq-tag">安全性</div>
         </div>
-        <div class="step-arrow">→</div>
-        <div class="step">
-          <div class="step-num">3</div>
-          <h3>コードを入手</h3>
-          <p>修正済みJSON-LDとHTMLをコピーしてサイトに貼るだけで改善が完了します。</p>
+        <div class="faq-card">
+          <div class="faq-q">Q.</div>
+          <h3>無料でどこまで使える？</h3>
+          <p>1日3回まで診断・コード生成が無料です。登録もクレジットカードも不要。同一URLはキャッシュ期間中、回数を消費せず再確認できます。</p>
+          <div class="faq-tag">料金</div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="lp-section lavender" id="why">
+  <!-- pricing -->
+  <section class="lp-section" id="pricing">
+    <div class="dots dots-tr2"></div>
     <div class="lp-inner">
-      <h2 class="lp-title">GEOcheckが<span class="accent">違う</span>ところ</h2>
-      <ul class="advantage-list">
-        <li><strong>コードまで出る</strong> — 指摘で終わらず、修正済みJSON-LDとHTMLまで生成します。</li>
-        <li><strong>AIにHTML全文を書かせない</strong> — 生成物はすべて決定論的変換。AIの幻覚で存在しない情報が混入するリスクを設計上排除しています。</li>
-        <li><strong>日本語UI・日本語レポート</strong> — 海外製GEOツールは英語圏向けが中心。日本語サイト・日本語レポートに対応しています。</li>
-        <li><strong>エンジン横断</strong> — ChatGPT・Claude・Gemini・Grok・DeepSeekなど主要AIエンジンに共通する機械可読性を1回で確認できます。</li>
-      </ul>
-      <div class="cta-box">
-        <p>まずは無料で、あなたのサイトを診断してみましょう。</p>
-        <button type="button" id="cta-scroll-top">無料で診断する</button>
+      <h2 class="lp-title">シンプルな<span class="accent">料金プラン</span>（予定）</h2>
+      <p class="lp-sub">まずは無料プランで効果を実感してください。</p>
+      <div class="price-grid">
+        <div class="price-card">
+          <div class="plan-name">Free <span class="plan-badge-dot"></span></div>
+          <ul class="plan-list">
+            <li>1日3回まで診断</li>
+            <li>問題点・スコアの確認</li>
+            <li>主要5エンジン対応度</li>
+            <li class="dim">コード出力は制限あり</li>
+          </ul>
+          <div class="plan-price">¥0<span>/月</span></div>
+          <button type="button" class="plan-btn plan-cta-top">今すぐ試す</button>
+        </div>
+        <div class="price-card featured">
+          <div class="plan-name">Light <span class="plan-badge">おすすめ</span></div>
+          <ul class="plan-list">
+            <li>月100回まで診断</li>
+            <li>JSON-LD・改善HTMLの全出力</li>
+            <li>差分表示・ダウンロード</li>
+            <li>優先サポート</li>
+          </ul>
+          <div class="plan-price">¥980<span>/月</span></div>
+          <button type="button" class="plan-btn solid plan-cta-top">始める</button>
+        </div>
+        <div class="price-card">
+          <div class="plan-name">Pro <span class="plan-badge-dot"></span></div>
+          <ul class="plan-list">
+            <li>診断回数 無制限</li>
+            <li>全出力＋API連携</li>
+            <li>複数サイト管理</li>
+            <li>優先サポート</li>
+          </ul>
+          <div class="plan-price">¥2,980<span>/月</span></div>
+          <button type="button" class="plan-btn plan-cta-top">始める</button>
+        </div>
       </div>
     </div>
   </section>
 
-  <footer><p>GEOcheck — AI検索時代のサイト診断ツール</p></footer>
+  <!-- CTA banner -->
+  <section class="cta-banner-wrap">
+    <div class="cta-banner">
+      <div class="cta-text">
+        <h2>あなたのサイト、AIに読まれていますか？</h2>
+        <p>1分で診断。修正コードまで自動生成します。</p>
+      </div>
+      <button type="button" class="cta-banner-btn" id="cta-banner-btn">無料で診断する</button>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand white">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#8b9bff" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#8b9bff"/></svg>
+          GEOcheck
+        </span>
+        <p>AI検索時代のサイト診断ツール。あなたのサイトをAIに「理解される」形へ。</p>
+      </div>
+      <div class="footer-col">
+        <h4>機能</h4>
+        <a href="#features">GEOスコア診断</a>
+        <a href="#services">コード自動生成</a>
+        <a href="#pricing">料金プラン</a>
+      </div>
+      <div class="footer-col">
+        <h4>サポート</h4>
+        <a href="#faq">よくある質問</a>
+        <a href="#faq">使い方</a>
+      </div>
+    </div>
+    <div class="footer-copy">© 2025 GEOcheck</div>
+  </footer>
 </div>
 
 <!-- ============ REPORT VIEW ============ -->

@@ -25,10 +25,16 @@ function showLanding(): void {
   window.scrollTo({ top: 0 });
 }
 document.getElementById("back-to-landing")!.addEventListener("click", showLanding);
-document.getElementById("cta-scroll-top")!.addEventListener("click", () => {
+const scrollToForm = (): void => {
   window.scrollTo({ top: 0, behavior: "smooth" });
-  urlInput.focus();
-});
+  setTimeout(() => urlInput.focus(), 500);
+};
+document.getElementById("cta-scroll-top")!.addEventListener("click", scrollToForm);
+document.getElementById("nav-cta")!.addEventListener("click", scrollToForm);
+document.getElementById("cta-banner-btn")!.addEventListener("click", scrollToForm);
+for (const b of document.querySelectorAll(".plan-cta-top")) {
+  b.addEventListener("click", scrollToForm);
+}
 document.getElementById("brand-link")!.addEventListener("click", (e) => {
   e.preventDefault();
   showLanding();
@@ -46,7 +52,7 @@ const revealObserver = new IntersectionObserver(
   },
   { threshold: 0.12 }
 );
-for (const el2 of document.querySelectorAll(".lp-section, .engine-strip-wrap")) {
+for (const el2 of document.querySelectorAll(".lp-section, .trusted, .cta-banner-wrap")) {
   el2.classList.add("reveal");
   revealObserver.observe(el2);
 }
