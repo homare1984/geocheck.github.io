@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { SELF } from "cloudflare:test";
+import { SELF, env } from "cloudflare:test";
 import type { AnalysisResult } from "../../shared/types";
+import { globalQuotaKey } from "../src/ratelimit";
+import { cacheKey } from "../src/cache";
+import { GLOBAL_DAILY_QUOTA } from "../../shared/constants";
 import service from "../../fixtures/service.html?raw";
 
 // テストはmain workerと同じisolateで動くため、グローバルfetchをスタブすると
@@ -151,6 +154,26 @@ describe("POST /api/analyze", () => {
     const body = (await limited.json()) as { error: { code: string } };
     expect(body.error.code).toBe("rate_limited");
     expect(limited.headers.get("retry-after")).toBeTruthy();
+  });
+
+  it("グローバル日次上限到達時は 503 capacity_exceeded", async () => {
+    const kv = (env as unknown as { CACHE: KVNamespace }).CACHE;
+    await kv.put(globalQuotaKey(), String(GLOBAL_DAILY_QUOTA));
+    try {
+      mockSite("cap.example.com", service);
+      const res = await analyze("https://cap.example.com/", "8.8.8.8");
+      expect(res.status).toBe(503);
+      const body = (await res.json()) as { error: { code: string } };
+      expect(body.error.code).toBe("capacity_exceeded");
+      expect(res.headers.get("retry-after")).toBeTruthy();
+      // キャッシュ済みURLはグローバル上限の影響を受けない
+      const cachedUrl = "https://cap2.example.com/";
+      await kv.put(cacheKey(cachedUrl), JSON.stringify({ ok: true }));
+      const cachedRes = await analyze(cachedUrl, "8.8.8.8");
+      expect(cachedRes.status).toBe(200);
+    } finally {
+      await kv.delete(globalQuotaKey());
+    }
   });
 
   it("プライベートIP解決ホストは blocked_target", async () => {

@@ -4,7 +4,7 @@
 //   ※KVは結果整合性のため競合し得るがMVPでは許容
 // - クォータ消費はLLM解析実行時のみ（キャッシュヒットは消費しない）
 
-import { DAILY_QUOTA } from "../../shared/constants";
+import { DAILY_QUOTA, GLOBAL_DAILY_QUOTA } from "../../shared/constants";
 
 const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
@@ -54,6 +54,31 @@ export async function consumeQuota(
   const key = quotaKey(ip);
   const used = parseInt((await kv.get(key)) ?? "0", 10) || 0;
   // TTLは翌JST日まで + 猶予1時間
+  await kv.put(key, String(used + 1), {
+    expirationTtl: secondsUntilNextJstDay() + 3600,
+  });
+}
+
+export function globalQuotaKey(): string {
+  return `quota:global:${jstDate()}`;
+}
+
+/** LLMコストの天井: 全IP合計の日次上限 */
+export async function checkGlobalQuota(
+  kv: KVNamespace
+): Promise<QuotaStatus> {
+  const used = parseInt((await kv.get(globalQuotaKey())) ?? "0", 10) || 0;
+  return {
+    allowed: used < GLOBAL_DAILY_QUOTA,
+    used,
+    limit: GLOBAL_DAILY_QUOTA,
+    retryAfterSec: used >= GLOBAL_DAILY_QUOTA ? secondsUntilNextJstDay() : 0,
+  };
+}
+
+export async function consumeGlobalQuota(kv: KVNamespace): Promise<void> {
+  const key = globalQuotaKey();
+  const used = parseInt((await kv.get(key)) ?? "0", 10) || 0;
   await kv.put(key, String(used + 1), {
     expirationTtl: secondsUntilNextJstDay() + 3600,
   });

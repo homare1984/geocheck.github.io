@@ -59,6 +59,7 @@ export type ApiErrorCode =
   | "unsupported_content_type"
   | "payload_too_large"
   | "rate_limited"
+  | "capacity_exceeded"
   | "upstream_error"
   | "upstream_timeout"
   | "internal_error";

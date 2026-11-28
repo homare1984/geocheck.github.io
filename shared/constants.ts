@@ -7,6 +7,7 @@ export const FETCH_TIMEOUT_MS = 10_000;
 export const LLM_TIMEOUT_MS = 18_000;
 export const MAX_REDIRECTS = 3;
 export const DAILY_QUOTA = 3;
+export const GLOBAL_DAILY_QUOTA = 200;
 export const CACHE_TTL_SEC = 6 * 60 * 60;
 
 export const RULE_THRESHOLDS = {

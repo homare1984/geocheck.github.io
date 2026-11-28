@@ -20,7 +20,13 @@ import { buildJsonLd, inferSchemaTypes } from "./generate/jsonld";
 import { buildImprovedHtml } from "./generate/html";
 import { createTwoFilesPatch } from "diff";
 import { getCached, putCached } from "./cache";
-import { checkBurst, checkQuota, consumeQuota } from "./ratelimit";
+import {
+  checkBurst,
+  checkQuota,
+  consumeQuota,
+  checkGlobalQuota,
+  consumeGlobalQuota,
+} from "./ratelimit";
 import { writeEvent } from "./analytics";
 
 export interface Env {
@@ -180,6 +186,17 @@ app.post("/api/analyze", async (c) => {
     return c.json(cached); // キャッシュヒットはクォータ消費しない
   }
 
+  const globalQuota = await checkGlobalQuota(env.CACHE);
+  if (!globalQuota.allowed) {
+    return err(
+      c,
+      503,
+      "capacity_exceeded",
+      "daily analysis capacity reached, please try again tomorrow",
+      { "retry-after": String(globalQuota.retryAfterSec) }
+    );
+  }
+
   const quota = await checkQuota(env.CACHE, ip);
   if (!quota.allowed) {
     return err(c, 429, "rate_limited", `daily quota (${quota.limit}) exceeded`, {
@@ -274,6 +291,7 @@ app.post("/api/analyze", async (c) => {
     };
 
     await consumeQuota(env.CACHE, ip);
+    await consumeGlobalQuota(env.CACHE);
     await putCached(env.CACHE, normalized, result);
     writeEvent(env, "analysis_completed", result.pageType);
     return c.json(result);
