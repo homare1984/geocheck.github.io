@@ -97,8 +97,8 @@ export function computeEngineScores(rules: RuleResult[]): EngineScore[] {
 }
 
 export function scoreColor(score: number): string {
-  if (score >= 80) return "#10b981"; // green
-  if (score >= 60) return "#6366f1"; // indigo
-  if (score >= 40) return "#f59e0b"; // amber
+  if (score >= 80) return "#45afcc"; // teal
+  if (score >= 60) return "#7fc8dc"; // light teal
+  if (score >= 40) return "#f09041"; // orange
   return "#ef4444"; // red
 }

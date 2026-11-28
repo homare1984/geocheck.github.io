@@ -9,47 +9,87 @@ function el(tag: string, className?: string, text?: string): HTMLElement {
 }
 
 const SEV_ORDER = { critical: 0, warning: 1, improvement: 2 } as const;
+const SEV_LABEL = { critical: "重大", warning: "警告", improvement: "改善余地" } as const;
+const CAT_LABEL: Record<string, string> = {
+  technical: "技術基盤",
+  structured_data: "構造化データ",
+  entity: "エンティティ",
+  content: "コンテンツ",
+  trust: "信頼性",
+  ai_readability: "AI可読性",
+};
+
+// 円形リングSVG（MVのダッシュボードと同じスタイル）
+function ringSvg(score: number, size: number, stroke: number, color: string): string {
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const off = c * (1 - score / 100);
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">
+    <circle class="ring-bg" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="rgba(15,18,34,0.12)" stroke-width="${stroke}"/>
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}"
+      stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"
+      transform="rotate(-90 ${size / 2} ${size / 2})"/>
+  </svg>`;
+}
 
 export function renderResult(r: AnalysisResult): void {
-  // 3. サマリ
+  const engineScores = computeEngineScores(r.rules);
+  const overall = Math.round(
+    engineScores.reduce((a, s) => a + s.score, 0) / engineScores.length
+  );
+
+  // ===== サマリ: 総合スコアリング + 重大度カウントカード =====
   const summary = document.getElementById("summary")!;
   summary.replaceChildren();
+
   const counts = { critical: 0, warning: 0, improvement: 0 };
   let fixable = 0;
   for (const i of r.issues) {
     counts[i.severity]++;
     if (i.automatically_fixable) fixable++;
   }
-  summary.append(
+
+  const hero = el("div", "score-hero");
+  const ringWrap = el("div", "score-ring-wrap");
+  ringWrap.innerHTML = `${ringSvg(overall, 120, 10, scoreColor(overall))}<span class="score-num">${overall}</span>`;
+  hero.append(ringWrap);
+
+  const scoreMeta = el("div", "score-meta");
+  scoreMeta.append(
     el("h2", undefined, r.partial ? "解析結果（部分）" : "解析結果"),
-    chip(`重大: ${counts.critical}`, "sev-critical"),
-    chip(`警告: ${counts.warning}`, "sev-warning"),
-    chip(`改善余地: ${counts.improvement}`, "sev-improvement"),
-    chip(`自動修正可能: ${fixable}`, "sev-fixable"),
-    r.cached ? chip("キャッシュ", "sev-cached") : ""
+    el("p", "score-caption", "GEO総合スコア")
   );
+  if (r.cached) scoreMeta.append(chip("キャッシュ", "sev-cached"));
+  hero.append(scoreMeta);
+  summary.append(hero);
+
+  const sevCards = el("div", "sev-cards");
+  sevCards.append(
+    sevCard(counts.critical, "重大", "sev-critical"),
+    sevCard(counts.warning, "警告", "sev-warning"),
+    sevCard(counts.improvement, "改善余地", "sev-improvement"),
+    sevCard(fixable, "自動修正可能", "sev-fixable")
+  );
+  summary.append(sevCards);
   summary.append(
-    el("p", "meta", `ページタイプ: ${r.pageType} / 最終URL: ${r.finalUrl} / プロンプト: ${r.promptVersion}`)
+    el(
+      "p",
+      "meta",
+      `ページタイプ: ${r.pageType} / 最終URL: ${r.finalUrl} / プロンプト: ${r.promptVersion}`
+    )
   );
 
-  // 3.5 AIエンジン別スコアバー
-  const engineBars = document.getElementById("engine-bars")!;
-  engineBars.replaceChildren();
-  for (const { engine, score } of computeEngineScores(r.rules)) {
-    const row = el("div", "engine-row");
-    const label = el("span", "engine-name", engine);
-    const track = el("div", "engine-track");
-    const fill = el("div", "engine-fill");
-    fill.style.width = `${score}%`;
-    fill.style.background = scoreColor(score);
-    track.append(fill);
-    const num = el("span", "engine-score", `${score}`);
-    num.style.color = scoreColor(score);
-    row.append(label, track, num);
-    engineBars.append(row);
+  // ===== AIエンジン別スコア: MVと同じ円形リング =====
+  const engineWrap = document.getElementById("engine-bars")!;
+  engineWrap.replaceChildren();
+  for (const { engine, score } of engineScores) {
+    const ring = el("div", "ering-report");
+    ring.innerHTML = `${ringSvg(score, 76, 7, scoreColor(score))}<b>${score}</b>`;
+    ring.append(el("span", undefined, engine));
+    engineWrap.append(ring);
   }
 
-  // 4. カテゴリ別 ✓△×
+  // ===== カテゴリ別サマリ =====
   const catTable = document.getElementById("category-table")!;
   catTable.replaceChildren();
   const byCat = new Map<string, { pass: number; warn: number; fail: number }>();
@@ -58,48 +98,66 @@ export function renderResult(r: AnalysisResult): void {
     c[rule.status]++;
     byCat.set(rule.category, c);
   }
-  const table = el("table");
-  const thead = el("thead");
-  thead.append(row("th", ["カテゴリ", "✓", "△", "×"]));
-  table.append(thead);
-  const tbody = el("tbody");
+  const catGrid = el("div", "cat-grid");
   for (const [cat, c] of byCat) {
-    tbody.append(row("td", [cat, String(c.pass), String(c.warn), String(c.fail)]));
+    const card = el("div", "cat-card");
+    card.append(el("div", "cat-name", CAT_LABEL[cat] ?? cat));
+    const stats = el("div", "cat-stats");
+    stats.append(
+      catStat("✓", c.pass, "ok"),
+      catStat("△", c.warn, "warn"),
+      catStat("×", c.fail, "fail")
+    );
+    card.append(stats);
+    catGrid.append(card);
   }
-  table.append(tbody);
-  catTable.append(table);
+  catTable.append(catGrid);
 
   // ルール詳細（展開式）
   const details = el("details", "rules-detail");
-  details.append(el("summary", undefined, "全チェック結果"));
+  details.append(el("summary", undefined, `全チェック結果（${r.rules.length}件）`));
   const ul = el("ul");
   for (const rule of r.rules) ul.append(ruleItem(rule));
   details.append(ul);
   catTable.append(details);
 
-  // 5. Issues
+  // ===== 検出された問題 =====
+  const issuesSection = document.getElementById("issues")!;
   const list = document.getElementById("issues-list")!;
   list.replaceChildren();
   const sorted = [...r.issues].sort(
     (a, b) => SEV_ORDER[a.severity] - SEV_ORDER[b.severity]
   );
-  if (sorted.length === 0) list.append(el("p", undefined, "検出された問題はありません"));
+  issuesSection.querySelector("h2")!.textContent = `検出された問題（${sorted.length}件）`;
+
+  if (sorted.length === 0) {
+    list.append(el("p", "no-issues", "検出された問題はありません"));
+  }
   for (const issue of sorted) {
-    const d = el("details", `issue sev-${issue.severity}`);
-    const sevLabel = { critical: "重大", warning: "警告", improvement: "改善余地" }[issue.severity];
-    d.append(el("summary", undefined, `[${sevLabel}] ${issue.issue}`));
+    const card = el("details", `issue sev-${issue.severity}`);
+    const head = el("summary");
+    head.append(
+      el("span", `sev-badge sev-badge-${issue.severity}`, SEV_LABEL[issue.severity]),
+      el("span", "issue-title", issue.issue)
+    );
+    card.append(head);
+
     const body = el("div", "issue-body");
     body.append(
       field("根拠", issue.evidence),
       field("重要な理由", issue.why_it_matters),
-      field("改善方法", issue.recommendation),
-      el("p", "meta", `カテゴリ: ${issue.category} / 自動修正可能: ${issue.automatically_fixable}`)
+      field("改善方法", issue.recommendation)
     );
-    d.append(body);
-    list.append(d);
+    if (issue.automatically_fixable) {
+      body.append(el("p", "fixable-note", "✓ この問題は生成コードで自動修正済みです"));
+    } else {
+      body.append(el("p", "meta", `カテゴリ: ${CAT_LABEL[issue.category] ?? issue.category}`));
+    }
+    card.append(body);
+    list.append(card);
   }
 
-  // 6. Schema + JSON-LD
+  // ===== Schema + JSON-LD =====
   const schemaBody = document.getElementById("schema-body")!;
   schemaBody.replaceChildren();
   if (r.recommendedSchema.length) {
@@ -108,7 +166,7 @@ export function renderResult(r: AnalysisResult): void {
   const code = document.querySelector<HTMLElement>("#jsonld-code code")!;
   code.textContent = r.jsonLd ? JSON.stringify(r.jsonLd, null, 2) : "(生成なし)";
 
-  // 7. 生成HTML
+  // ===== 生成HTML =====
   const preview = document.getElementById("html-preview") as HTMLIFrameElement;
   preview.srcdoc = r.improvedHtml ?? "";
   document.querySelector<HTMLElement>("#html-code code")!.textContent =
@@ -116,7 +174,7 @@ export function renderResult(r: AnalysisResult): void {
   document.querySelector<HTMLElement>("#html-diff code")!.textContent =
     r.htmlDiff ?? "(差分なし)";
 
-  // 8. improvements
+  // ===== improvements =====
   const impTable = document.getElementById("improvements-table")!;
   impTable.replaceChildren();
   if (r.improvements.length === 0) {
@@ -134,7 +192,7 @@ export function renderResult(r: AnalysisResult): void {
     impTable.append(t);
   }
 
-  // 9. missing information
+  // ===== missing information =====
   const missingList = document.getElementById("missing-list")!;
   missingList.replaceChildren();
   document.getElementById("missing")!.hidden = r.missingInformation.length === 0;
@@ -142,7 +200,7 @@ export function renderResult(r: AnalysisResult): void {
     missingList.append(el("li", undefined, m));
   }
 
-  // 10. warnings
+  // ===== warnings =====
   const warnList = document.getElementById("warnings-list")!;
   warnList.replaceChildren();
   document.getElementById("warnings")!.hidden = r.warnings.length === 0;
@@ -151,6 +209,16 @@ export function renderResult(r: AnalysisResult): void {
   }
 
   document.getElementById("result")!.hidden = false;
+}
+
+function sevCard(num: number, label: string, cls: string): HTMLElement {
+  const card = el("div", `sev-card ${cls}`);
+  card.append(el("b", undefined, String(num)), el("span", undefined, label));
+  return card;
+}
+
+function catStat(icon: string, num: number, cls: string): HTMLElement {
+  return el("span", `cat-stat cat-${cls}`, `${icon} ${num}`);
 }
 
 function chip(text: string, cls: string): HTMLElement | string {
@@ -165,7 +233,10 @@ function row(cellTag: string, cells: string[]): HTMLElement {
 
 function field(label: string, value: string): HTMLElement {
   const div = el("div", "field");
-  div.append(el("strong", undefined, label + ": "), document.createTextNode(value));
+  div.append(
+    el("span", "field-label", label),
+    document.createTextNode(value)
+  );
   return div;
 }
 

@@ -1,4 +1,4 @@
-import { analyze, sendSurvey, ApiRequestError } from "./api";
+import { analyze, ApiRequestError } from "./api";
 import { renderResult, showError } from "./ui/render";
 
 declare const turnstile:
@@ -144,11 +144,4 @@ document.getElementById("download-html")!.addEventListener("click", () => {
   URL.revokeObjectURL(a.href);
 });
 
-for (const answer of ["yes", "no"] as const) {
-  document.getElementById(`survey-${answer}`)!.addEventListener("click", async () => {
-    await sendSurvey(answer);
-    document.getElementById("survey-yes")!.setAttribute("disabled", "true");
-    document.getElementById("survey-no")!.setAttribute("disabled", "true");
-    document.getElementById("survey-thanks")!.hidden = false;
-  });
-}
+
