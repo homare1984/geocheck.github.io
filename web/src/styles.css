@@ -257,8 +257,6 @@ body {
 #analyze-btn:hover { background: var(--orange-dark); }
 #analyze-btn:active { transform: translateY(1px); }
 #analyze-btn:disabled { background: #98a2b3; box-shadow: none; cursor: not-allowed; }
-.hero-note { color: #98a2b3; font-size: 0.76rem; margin: 0.7rem 0 0; text-align: center; }
-
 .hero-badges {
   display: flex;
   flex-wrap: wrap;
