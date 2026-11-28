@@ -6,7 +6,7 @@
 <title>GEOcheck — AI検索に選ばれるサイトを作る診断ツール</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./src/styles.css">
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
@@ -14,7 +14,7 @@
 
 <nav class="topnav">
   <a class="brand" href="#" id="brand-link">
-    <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#3747f5" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#3747f5"/></svg>
+    <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#45afcc" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#45afcc"/></svg>
     GEOcheck
   </a>
   <div class="nav-links">
@@ -48,7 +48,7 @@
           <div class="analyze-card">
             <div class="analyze-head">
               <span class="analyze-icon">
-                <svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="#3747f5" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="#3747f5" stroke-width="2" stroke-linecap="round"/></svg>
+                <svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="#45afcc" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="#45afcc" stroke-width="2" stroke-linecap="round"/></svg>
               </span>
               <div class="analyze-headtext">
                 <strong>あなたのURLを解析</strong>
@@ -82,7 +82,7 @@
             <div class="ering">
               <svg viewBox="0 0 64 64">
                 <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#3747f5"/><stop offset="1" stop-color="#22d3ee"/>
+                  <stop offset="0" stop-color="#45afcc"/><stop offset="1" stop-color="#22d3ee"/>
                 </linearGradient></defs>
                 <circle class="ring-bg" cx="32" cy="32" r="26"/>
                 <circle class="ring-val" cx="32" cy="32" r="26" style="--p:92"/>
@@ -128,25 +128,12 @@
     </div>
   </section>
 
-  <!-- trusted strip -->
-  <section class="trusted">
-    <p class="strip-caption">主要なAI検索エンジンへの対応度を一括診断</p>
-    <div class="logo-strip">
-      <span class="logo-word">ChatGPT</span>
-      <span class="logo-word">Claude</span>
-      <span class="logo-word">Gemini</span>
-      <span class="logo-word">Grok</span>
-      <span class="logo-word">DeepSeek</span>
-    </div>
-    <p class="tm-note">※各名称は各社の商標または登録商標です。本サービスは各社との提携・推奨関係を示すものではありません。</p>
-  </section>
-
   <!-- features 2x2 -->
   <section class="lp-section lavender" id="features">
     <div class="dots dots-tr"></div>
     <div class="lp-inner feature-wrap">
       <div class="feature-text">
-        <h2 class="lp-title left">
+        <h2 class="lp-title">
           診断で終わらない。<br><span class="accent">修正コード</span>まで生成
         </h2>
         <p class="lp-desc">
@@ -155,23 +142,22 @@
         </p>
         <ul class="check-list framed">
           <li>
-            <span class="cbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 6.5" stroke="#3747f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="cbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 6.5" stroke="#45afcc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <div><strong>改善コードを生成</strong><p>JSON-LD構造化データと改善済みHTMLをそのまま使える形で出力。</p></div>
           </li>
           <li>
-            <span class="cbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 6.5" stroke="#3747f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="cbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 6.5" stroke="#45afcc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <div><strong>問題を検出</strong><p>title・meta・見出し・構造化データ・著者情報など20項目以上を機械判定。</p></div>
           </li>
           <li>
-            <span class="cbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 6.5" stroke="#3747f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="cbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 6.5" stroke="#45afcc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <div><strong>根拠を提示</strong><p>「なぜ問題か」を実際のHTMLを根拠に説明。ブラックボックスではありません。</p></div>
           </li>
           <li>
-            <span class="cbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 6.5" stroke="#3747f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="cbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 6.5" stroke="#45afcc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <div><strong>事実を捏造しない</strong><p>存在しない情報は書き足しません。不足情報は明示して返します。</p></div>
           </li>
         </ul>
-        <button type="button" class="pill-btn" id="cta-scroll-top">無料で診断する</button>
       </div>
       <div class="feature-photo">
         <img src="/ai-phone.jpg" alt="ChatGPTを利用するスマートフォン">
@@ -184,24 +170,24 @@
     <div class="dots dots-bl"></div>
     <div class="lp-inner services-wrap">
       <div class="services-left">
-        <h2 class="lp-title left">
+        <h2 class="lp-title">
           サイトのどこを<span class="accent squiggle">最適化</span>するか
         </h2>
         <ul class="check-list service-checks">
           <li>
-            <span class="cbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 6.5" stroke="#3747f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="cbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 6.5" stroke="#45afcc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <div><strong>構造化データ（JSON-LD）</strong><p>WebPage・Article・Organization・FAQPageなど、ページに合った型を自動生成。</p></div>
           </li>
           <li>
-            <span class="cbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 6.5" stroke="#3747f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="cbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 6.5" stroke="#45afcc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <div><strong>メタ情報・見出し構造</strong><p>title・description・h1階層をAIが解釈しやすい形に修正。</p></div>
           </li>
           <li>
-            <span class="cbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 6.5" stroke="#3747f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="cbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 6.5" stroke="#45afcc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <div><strong>エンティティの明確化</strong><p>著者・組織・日付など「誰が・いつ書いたか」のシグナルを補強。</p></div>
           </li>
           <li>
-            <span class="cbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 6.5" stroke="#3747f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="cbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 6.5" stroke="#45afcc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <div><strong>改善HTML出力</strong><p>修正済みHTMLをプレビュー・差分付きでコピー＆ダウンロード。</p></div>
           </li>
         </ul>
@@ -210,7 +196,7 @@
         <div class="mini-card score-card">
           <div class="mini-head">
             <span class="mini-icon">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M3 17L9 11L13 15L21 7" stroke="#3747f5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg viewBox="0 0 24 24" fill="none"><path d="M3 17L9 11L13 15L21 7" stroke="#45afcc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
             <small>GEO Score Tracking</small>
           </div>
@@ -230,7 +216,7 @@
   <!-- FAQ accordion -->
   <section class="lp-section lavender" id="faq">
     <div class="lp-inner">
-      <h2 class="lp-title left">よくある<span class="accent">質問</span></h2>
+      <h2 class="lp-title">よくある<span class="accent">質問</span></h2>
       <div class="faq-acc">
         <details class="faq-item">
           <summary>SEOと何が違うの？<span class="faq-icon"></span></summary>
@@ -319,7 +305,7 @@
     <div class="footer-inner">
       <div class="footer-brand">
         <span class="brand white">
-          <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#8b9bff" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#8b9bff"/></svg>
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#7fc8dc" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#7fc8dc"/></svg>
           GEOcheck
         </span>
         <p>AI検索時代のサイト診断ツール。あなたのサイトをAIに「理解される」形へ。</p>

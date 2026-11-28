@@ -29,7 +29,6 @@ const scrollToForm = (): void => {
   window.scrollTo({ top: 0, behavior: "smooth" });
   setTimeout(() => urlInput.focus(), 500);
 };
-document.getElementById("cta-scroll-top")!.addEventListener("click", scrollToForm);
 document.getElementById("nav-cta")!.addEventListener("click", scrollToForm);
 document.getElementById("cta-banner-btn")!.addEventListener("click", scrollToForm);
 for (const b of document.querySelectorAll(".plan-cta-top")) {
