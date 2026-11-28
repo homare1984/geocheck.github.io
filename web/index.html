@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GEO Analyzer — Make your website easier for AI to understand</title>
+<link rel="stylesheet" href="./src/styles.css">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</head>
+<body>
+<header>
+  <h1>GEO Analyzer</h1>
+  <p class="tagline">Make your website easier for AI to understand.</p>
+</header>
+
+<main>
+  <form id="analyze-form">
+    <label for="url-input">Website URL</label>
+    <div class="input-row">
+      <input id="url-input" type="url" placeholder="https://example.com/service" required>
+      <button type="submit" id="analyze-btn">Analyze</button>
+    </div>
+    <div id="turnstile-widget"></div>
+  </form>
+
+  <div id="loading" hidden>
+    <p id="loading-step">取得中…</p>
+  </div>
+
+  <div id="error-box" hidden role="alert"></div>
+
+  <div id="result" hidden>
+    <section id="summary"></section>
+    <section id="category-summary"><h2>カテゴリ別チェック</h2><div id="category-table"></div></section>
+    <section id="issues"><h2>検出された問題</h2><div id="issues-list"></div></section>
+    <section id="schema"><h2>推奨Schema / 生成JSON-LD</h2>
+      <div id="schema-body"></div>
+      <pre id="jsonld-code"><code></code></pre>
+      <button type="button" id="copy-jsonld">Copy JSON-LD</button>
+    </section>
+    <section id="improved">
+      <h2>生成HTML</h2>
+      <div class="tabs">
+        <button type="button" data-tab="preview" class="tab active">Preview</button>
+        <button type="button" data-tab="code" class="tab">Code</button>
+        <button type="button" data-tab="diff" class="tab">Diff</button>
+      </div>
+      <iframe id="html-preview" sandbox="" title="improved html preview"></iframe>
+      <pre id="html-code" hidden><code></code></pre>
+      <pre id="html-diff" hidden><code></code></pre>
+      <div class="actions">
+        <button type="button" id="copy-html">Copy HTML</button>
+        <button type="button" id="download-html">Download HTML</button>
+      </div>
+    </section>
+    <section id="improvements"><h2>Before / After</h2><div id="improvements-table"></div></section>
+    <section id="missing"><h2>不足情報</h2><ul id="missing-list"></ul></section>
+    <section id="warnings"><h2>注意事項</h2><ul id="warnings-list"></ul></section>
+    <section id="survey">
+      <h2>有料化したら使いたいですか？</h2>
+      <button type="button" id="survey-yes">はい</button>
+      <button type="button" id="survey-no">いいえ</button>
+      <p id="survey-thanks" hidden>ありがとうございます！</p>
+    </section>
+  </div>
+</main>
+
+<footer><p>GEO Analyzer MVP</p></footer>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# wrangler dev 用ローカルSecret（.dev.vars にコピーして使用。.dev.vars はgitignore済み）
+DEEPSEEK_API_KEY=
+TURNSTILE_SECRET=
+# ローカルでTurnstileをスキップしたい場合は TURNSTILE_SECRET を空のままにする
