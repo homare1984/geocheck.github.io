@@ -1,4 +1,5 @@
 import type { AnalysisResult, RuleResult } from "../../../shared/types";
+import { computeEngineScores, scoreColor } from "./engineScores";
 
 function el(tag: string, className?: string, text?: string): HTMLElement {
   const e = document.createElement(tag);
@@ -30,6 +31,23 @@ export function renderResult(r: AnalysisResult): void {
   summary.append(
     el("p", "meta", `ページタイプ: ${r.pageType} / 最終URL: ${r.finalUrl} / プロンプト: ${r.promptVersion}`)
   );
+
+  // 3.5 AIエンジン別スコアバー
+  const engineBars = document.getElementById("engine-bars")!;
+  engineBars.replaceChildren();
+  for (const { engine, score } of computeEngineScores(r.rules)) {
+    const row = el("div", "engine-row");
+    const label = el("span", "engine-name", engine);
+    const track = el("div", "engine-track");
+    const fill = el("div", "engine-fill");
+    fill.style.width = `${score}%`;
+    fill.style.background = scoreColor(score);
+    track.append(fill);
+    const num = el("span", "engine-score", `${score}`);
+    num.style.color = scoreColor(score);
+    row.append(label, track, num);
+    engineBars.append(row);
+  }
 
   // 4. カテゴリ別 ✓△×
   const catTable = document.getElementById("category-table")!;

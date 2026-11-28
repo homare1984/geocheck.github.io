@@ -14,6 +14,15 @@
 </header>
 
 <main>
+  <div class="engine-strip">
+    <span class="engine-badge">ChatGPT</span>
+    <span class="engine-badge">Claude</span>
+    <span class="engine-badge">Gemini</span>
+    <span class="engine-badge">Grok</span>
+    <span class="engine-badge">DeepSeek</span>
+    <span class="engine-note">主要なAI検索エンジンからの「読み取りやすさ」を診断します</span>
+  </div>
+
   <form id="analyze-form">
     <label for="url-input">ウェブサイトのURL</label>
     <div class="input-row">
@@ -31,6 +40,11 @@
 
   <div id="result" hidden>
     <section id="summary"></section>
+    <section id="engine-scores">
+      <h2>AIエンジン別 読み取りやすさ（推定）</h2>
+      <div id="engine-bars"></div>
+      <p class="meta">※各エンジンの実際の引用挙動を保証するものではなく、機械的チェック結果からの推定値です。</p>
+    </section>
     <section id="category-summary"><h2>カテゴリ別チェック</h2><div id="category-table"></div></section>
     <section id="issues"><h2>検出された問題</h2><div id="issues-list"></div></section>
     <section id="schema"><h2>推奨Schema / 生成JSON-LD</h2>
@@ -63,6 +77,49 @@
       <p id="survey-thanks" hidden>ありがとうございます！</p>
     </section>
   </div>
+
+  <section class="landing">
+    <h2>GEO（Generative Engine Optimization）とは</h2>
+    <p>
+      ChatGPT・Claude・Gemini・Grok・DeepSeekといったAI検索エンジンが、
+      ユーザーの質問に答える際に<strong>あなたのサイトを引用・参照しやすくする</strong>ための
+      最適化手法です。従来のSEOが「検索結果の順位」を目指すのに対し、
+      GEOは「AI回答内での言及」を目指します。AI検索への流入が増える中、
+      構造化データ・エンティティの明確性・機械可読性が新しい競争力になっています。
+    </p>
+  </section>
+
+  <section class="landing">
+    <h2>このツールでできること</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h3>問題を検出</h3>
+        <p>title・meta・見出し階層・構造化データ・著者/組織情報・日付・外部参照などを機械的にチェック。何が不足しているかを一覧化します。</p>
+      </div>
+      <div class="feature-card">
+        <h3>根拠を提示</h3>
+        <p>「なぜ問題か」を実際のHTMLの中身を根拠として説明します。スコアだけのブラックボックス診断ではありません。</p>
+      </div>
+      <div class="feature-card">
+        <h3>改善コードを生成</h3>
+        <p>JSON-LD構造化データと改善済みHTMLをそのまま使える形で出力。コピー・ダウンロード・差分確認ができます。</p>
+      </div>
+      <div class="feature-card">
+        <h3>事実を捏造しない</h3>
+        <p>元サイトに存在しない情報（電話番号・住所など）は勝手に書き足しません。足りない情報は「不足情報」として明示します。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing">
+    <h2>GEO Analyzerの優位性</h2>
+    <ul class="advantage-list">
+      <li><strong>コードまで出る</strong> — 多くの診断ツールは「問題の指摘」で終わります。このツールは修正済みJSON-LDとHTMLまで生成します。</li>
+      <li><strong>AIにHTML全文を書かせない</strong> — 生成物はすべて決定論的変換。AIの幻覚で存在しない情報が混入するリスクを設計上排除しています。</li>
+      <li><strong>日本語UI・日本語レポート</strong> — 海外製GEOツールは英語圏向けが中心。日本語サイト・日本語レポートに対応しています。</li>
+      <li><strong>エンジン横断</strong> — ChatGPT・Claude・Gemini・Grok・DeepSeekなど主要AIエンジンに共通する機械可読性を1回の解析で確認できます。</li>
+    </ul>
+  </section>
 </main>
 
 <footer><p>GEO Analyzer MVP</p></footer>
