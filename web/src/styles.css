@@ -1089,6 +1089,17 @@ body {
   font-weight: 700;
 }
 
+/* Report bottom CTA */
+.report-cta {
+  text-align: center;
+  padding: 2.8rem 1rem 1rem;
+}
+.report-cta p {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin: 0 0 1.2rem;
+}
+
 /* Loading */
 #loading {
   padding: 4rem 0;

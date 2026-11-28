@@ -25,6 +25,10 @@ function showLanding(): void {
   window.scrollTo({ top: 0 });
 }
 document.getElementById("back-to-landing")!.addEventListener("click", showLanding);
+document.getElementById("report-cta-btn")!.addEventListener("click", () => {
+  showLanding();
+  scrollToForm();
+});
 const scrollToForm = (): void => {
   window.scrollTo({ top: 0, behavior: "smooth" });
   setTimeout(() => urlInput.focus(), 500);
