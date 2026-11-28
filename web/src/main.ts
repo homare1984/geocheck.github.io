@@ -11,6 +11,45 @@ const btn = document.getElementById("analyze-btn") as HTMLButtonElement;
 const loading = document.getElementById("loading")!;
 const loadingStep = document.getElementById("loading-step")!;
 const errorBox = document.getElementById("error-box")!;
+const landing = document.getElementById("landing")!;
+const report = document.getElementById("report")!;
+
+function showReport(): void {
+  landing.hidden = true;
+  report.hidden = false;
+  window.scrollTo({ top: 0 });
+}
+function showLanding(): void {
+  report.hidden = true;
+  landing.hidden = false;
+  window.scrollTo({ top: 0 });
+}
+document.getElementById("back-to-landing")!.addEventListener("click", showLanding);
+document.getElementById("cta-scroll-top")!.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  urlInput.focus();
+});
+document.getElementById("brand-link")!.addEventListener("click", (e) => {
+  e.preventDefault();
+  showLanding();
+});
+
+// スクロール出現アニメーション
+const revealObserver = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("revealed");
+        revealObserver.unobserve(entry.target);
+      }
+    }
+  },
+  { threshold: 0.12 }
+);
+for (const el2 of document.querySelectorAll(".lp-section, .engine-strip-wrap")) {
+  el2.classList.add("reveal");
+  revealObserver.observe(el2);
+}
 
 // Turnstile: 未設定時はCloudflareのテスト用サイトキー（常にpass）を使用
 const SITEKEY =
@@ -39,6 +78,7 @@ let lastJsonLd = "";
 const steps = ["取得中…", "解析中…", "診断中…", "コード生成中…"];
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
+  showReport();
   errorBox.hidden = true;
   document.getElementById("result")!.hidden = true;
   btn.disabled = true;

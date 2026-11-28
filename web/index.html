@@ -3,126 +3,194 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GEO Analyzer — AIに理解されやすいサイトにする診断ツール</title>
+<title>GEOcheck — AI検索に選ばれるサイトを作る診断ツール</title>
 <link rel="stylesheet" href="./src/styles.css">
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
-<header>
-  <h1>GEO Analyzer</h1>
-  <p class="tagline">あなたのサイトをAIに理解されやすくする診断ツール</p>
-</header>
 
-<main>
-  <div class="engine-strip">
-    <span class="engine-badge">ChatGPT</span>
-    <span class="engine-badge">Claude</span>
-    <span class="engine-badge">Gemini</span>
-    <span class="engine-badge">Grok</span>
-    <span class="engine-badge">DeepSeek</span>
-    <span class="engine-note">主要なAI検索エンジンからの「読み取りやすさ」を診断します</span>
+<nav class="topnav">
+  <a class="brand" href="#" id="brand-link">
+    <span class="brand-mark">◎</span> GEOcheck
+  </a>
+  <div class="nav-links">
+    <a href="#features">機能</a>
+    <a href="#how-it-works">使い方</a>
+    <a href="#why">強み</a>
   </div>
+</nav>
 
-  <form id="analyze-form">
-    <label for="url-input">ウェブサイトのURL</label>
-    <div class="input-row">
-      <input id="url-input" type="url" placeholder="https://example.com/service" required>
-      <button type="submit" id="analyze-btn">解析する</button>
-    </div>
-    <div id="turnstile-widget"></div>
-  </form>
+<!-- ============ LANDING VIEW ============ -->
+<div id="landing">
 
-  <div id="loading" hidden>
-    <p id="loading-step">取得中…</p>
-  </div>
-
-  <div id="error-box" hidden role="alert"></div>
-
-  <div id="result" hidden>
-    <section id="summary"></section>
-    <section id="engine-scores">
-      <h2>AIエンジン別 読み取りやすさ（推定）</h2>
-      <div id="engine-bars"></div>
-      <p class="meta">※各エンジンの実際の引用挙動を保証するものではなく、機械的チェック結果からの推定値です。</p>
-    </section>
-    <section id="category-summary"><h2>カテゴリ別チェック</h2><div id="category-table"></div></section>
-    <section id="issues"><h2>検出された問題</h2><div id="issues-list"></div></section>
-    <section id="schema"><h2>推奨Schema / 生成JSON-LD</h2>
-      <div id="schema-body"></div>
-      <pre id="jsonld-code"><code></code></pre>
-      <button type="button" id="copy-jsonld">JSON-LDをコピー</button>
-    </section>
-    <section id="improved">
-      <h2>生成HTML</h2>
-      <div class="tabs">
-        <button type="button" data-tab="preview" class="tab active">プレビュー</button>
-        <button type="button" data-tab="code" class="tab">コード</button>
-        <button type="button" data-tab="diff" class="tab">差分</button>
-      </div>
-      <iframe id="html-preview" sandbox="" title="improved html preview"></iframe>
-      <pre id="html-code" hidden><code></code></pre>
-      <pre id="html-diff" hidden><code></code></pre>
-      <div class="actions">
-        <button type="button" id="copy-html">HTMLをコピー</button>
-        <button type="button" id="download-html">HTMLをダウンロード</button>
-      </div>
-    </section>
-    <section id="improvements"><h2>Before / After</h2><div id="improvements-table"></div></section>
-    <section id="missing"><h2>不足情報</h2><ul id="missing-list"></ul></section>
-    <section id="warnings"><h2>注意事項</h2><ul id="warnings-list"></ul></section>
-    <section id="survey">
-      <h2>有料化したら使いたいですか？</h2>
-      <button type="button" id="survey-yes">はい</button>
-      <button type="button" id="survey-no">いいえ</button>
-      <p id="survey-thanks" hidden>ありがとうございます！</p>
-    </section>
-  </div>
-
-  <section class="landing">
-    <h2>GEO（Generative Engine Optimization）とは</h2>
-    <p>
-      ChatGPT・Claude・Gemini・Grok・DeepSeekといったAI検索エンジンが、
-      ユーザーの質問に答える際に<strong>あなたのサイトを引用・参照しやすくする</strong>ための
-      最適化手法です。従来のSEOが「検索結果の順位」を目指すのに対し、
-      GEOは「AI回答内での言及」を目指します。AI検索への流入が増える中、
-      構造化データ・エンティティの明確性・機械可読性が新しい競争力になっています。
+  <section class="hero">
+    <p class="hero-eyebrow">Generative Engine Optimization</p>
+    <h1 class="hero-title">
+      AI検索に、<span class="accent">選ばれる</span><br>サイトを作る。
+    </h1>
+    <p class="hero-sub">
+      ChatGPT・Claude・Gemini・Grok・DeepSeek。<br>
+      主要なAI検索エンジンがあなたのサイトをどう「読む」かを診断し、<br>
+      修正済みのJSON-LDとHTMLコードまで自動生成します。
     </p>
+
+    <form id="analyze-form" class="hero-form">
+      <div class="search-pill">
+        <input id="url-input" type="url" placeholder="https://example.com/your-page" required>
+        <button type="submit" id="analyze-btn">無料で診断</button>
+      </div>
+      <p class="hero-note">登録不要 · 1日3回まで無料</p>
+      <div id="turnstile-widget"></div>
+    </form>
+
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">6</span><span class="stat-label">カテゴリ<br>横断チェック</span></div>
+      <div class="stat"><span class="stat-num">20+</span><span class="stat-label">機械判定<br>チェック項目</span></div>
+      <div class="stat"><span class="stat-num">5</span><span class="stat-label">主要AI<br>エンジン対応</span></div>
+    </div>
   </section>
 
-  <section class="landing">
-    <h2>このツールでできること</h2>
-    <div class="feature-grid">
-      <div class="feature-card">
-        <h3>問題を検出</h3>
-        <p>title・meta・見出し階層・構造化データ・著者/組織情報・日付・外部参照などを機械的にチェック。何が不足しているかを一覧化します。</p>
-      </div>
-      <div class="feature-card">
-        <h3>根拠を提示</h3>
-        <p>「なぜ問題か」を実際のHTMLの中身を根拠として説明します。スコアだけのブラックボックス診断ではありません。</p>
-      </div>
-      <div class="feature-card">
-        <h3>改善コードを生成</h3>
-        <p>JSON-LD構造化データと改善済みHTMLをそのまま使える形で出力。コピー・ダウンロード・差分確認ができます。</p>
-      </div>
-      <div class="feature-card">
-        <h3>事実を捏造しない</h3>
-        <p>元サイトに存在しない情報（電話番号・住所など）は勝手に書き足しません。足りない情報は「不足情報」として明示します。</p>
+  <section class="engine-strip-wrap">
+    <p class="strip-caption">主要なAI検索エンジンからの「読み取りやすさ」を診断</p>
+    <div class="engine-strip">
+      <span class="engine-badge">ChatGPT</span>
+      <span class="engine-badge">Claude</span>
+      <span class="engine-badge">Gemini</span>
+      <span class="engine-badge">Grok</span>
+      <span class="engine-badge">DeepSeek</span>
+    </div>
+  </section>
+
+  <section class="lp-section lavender" id="features">
+    <div class="lp-inner">
+      <h2 class="lp-title">診断だけで終わらない。<br><span class="accent">修正コード</span>まで生成します</h2>
+      <p class="lp-sub">多くのGEOツールは「問題の指摘」で止まります。GEOcheckはその先へ — そのまま貼れるコードを出力します。</p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="fc-icon">🔍</div>
+          <h3>問題を検出</h3>
+          <p>title・meta・見出し階層・構造化データ・著者/組織情報・日付・外部参照などを機械的にチェックします。</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">📋</div>
+          <h3>根拠を提示</h3>
+          <p>「なぜ問題か」を実際のHTMLの中身を根拠に説明。スコアだけのブラックボックス診断ではありません。</p>
+        </div>
+        <div class="feature-card highlight">
+          <div class="fc-icon">⚡</div>
+          <h3>改善コードを生成</h3>
+          <p>JSON-LD構造化データと改善済みHTMLをそのまま使える形で出力。コピー・ダウンロード・差分確認ができます。</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">🛡️</div>
+          <h3>事実を捏造しない</h3>
+          <p>元サイトに存在しない情報は勝手に書き足しません。足りない情報は「不足情報」として明示します。</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="landing">
-    <h2>GEO Analyzerの優位性</h2>
-    <ul class="advantage-list">
-      <li><strong>コードまで出る</strong> — 多くの診断ツールは「問題の指摘」で終わります。このツールは修正済みJSON-LDとHTMLまで生成します。</li>
-      <li><strong>AIにHTML全文を書かせない</strong> — 生成物はすべて決定論的変換。AIの幻覚で存在しない情報が混入するリスクを設計上排除しています。</li>
-      <li><strong>日本語UI・日本語レポート</strong> — 海外製GEOツールは英語圏向けが中心。日本語サイト・日本語レポートに対応しています。</li>
-      <li><strong>エンジン横断</strong> — ChatGPT・Claude・Gemini・Grok・DeepSeekなど主要AIエンジンに共通する機械可読性を1回の解析で確認できます。</li>
-    </ul>
+  <section class="lp-section" id="how-it-works">
+    <div class="lp-inner">
+      <h2 class="lp-title">3ステップで<span class="accent">完了</span></h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>URLを入力</h3>
+          <p>診断したいページのURLを入れてボタンを押すだけ。登録もログインも不要です。</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>AIが診断</h3>
+          <p>機械チェック＋LLM診断で、AIエンジンからの「読み取りやすさ」を多角的に評価します。</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>コードを入手</h3>
+          <p>修正済みJSON-LDとHTMLをコピーしてサイトに貼るだけで改善が完了します。</p>
+        </div>
+      </div>
+    </div>
   </section>
-</main>
 
-<footer><p>GEO Analyzer MVP</p></footer>
+  <section class="lp-section lavender" id="why">
+    <div class="lp-inner">
+      <h2 class="lp-title">GEOcheckが<span class="accent">違う</span>ところ</h2>
+      <ul class="advantage-list">
+        <li><strong>コードまで出る</strong> — 指摘で終わらず、修正済みJSON-LDとHTMLまで生成します。</li>
+        <li><strong>AIにHTML全文を書かせない</strong> — 生成物はすべて決定論的変換。AIの幻覚で存在しない情報が混入するリスクを設計上排除しています。</li>
+        <li><strong>日本語UI・日本語レポート</strong> — 海外製GEOツールは英語圏向けが中心。日本語サイト・日本語レポートに対応しています。</li>
+        <li><strong>エンジン横断</strong> — ChatGPT・Claude・Gemini・Grok・DeepSeekなど主要AIエンジンに共通する機械可読性を1回で確認できます。</li>
+      </ul>
+      <div class="cta-box">
+        <p>まずは無料で、あなたのサイトを診断してみましょう。</p>
+        <button type="button" id="cta-scroll-top">無料で診断する</button>
+      </div>
+    </div>
+  </section>
+
+  <footer><p>GEOcheck — AI検索時代のサイト診断ツール</p></footer>
+</div>
+
+<!-- ============ REPORT VIEW ============ -->
+<div id="report" hidden>
+  <header class="report-head">
+    <button type="button" id="back-to-landing">← 別のURLを診断</button>
+    <h1 class="report-title">解析レポート</h1>
+  </header>
+
+  <main class="report-main">
+    <div id="loading" hidden>
+      <div class="spinner"></div>
+      <p id="loading-step">取得中…</p>
+    </div>
+
+    <div id="error-box" hidden role="alert"></div>
+
+    <div id="result" hidden>
+      <section id="summary"></section>
+      <section id="engine-scores">
+        <h2>AIエンジン別 読み取りやすさ（推定）</h2>
+        <div id="engine-bars"></div>
+        <p class="meta">※各エンジンの実際の引用挙動を保証するものではなく、機械的チェック結果からの推定値です。</p>
+      </section>
+      <section id="category-summary"><h2>カテゴリ別チェック</h2><div id="category-table"></div></section>
+      <section id="issues"><h2>検出された問題</h2><div id="issues-list"></div></section>
+      <section id="schema"><h2>推奨Schema / 生成JSON-LD</h2>
+        <div id="schema-body"></div>
+        <pre id="jsonld-code"><code></code></pre>
+        <button type="button" id="copy-jsonld">JSON-LDをコピー</button>
+      </section>
+      <section id="improved">
+        <h2>生成HTML</h2>
+        <div class="tabs">
+          <button type="button" data-tab="preview" class="tab active">プレビュー</button>
+          <button type="button" data-tab="code" class="tab">コード</button>
+          <button type="button" data-tab="diff" class="tab">差分</button>
+        </div>
+        <iframe id="html-preview" sandbox="" title="improved html preview"></iframe>
+        <pre id="html-code" hidden><code></code></pre>
+        <pre id="html-diff" hidden><code></code></pre>
+        <div class="actions">
+          <button type="button" id="copy-html">HTMLをコピー</button>
+          <button type="button" id="download-html">HTMLをダウンロード</button>
+        </div>
+      </section>
+      <section id="improvements"><h2>Before / After</h2><div id="improvements-table"></div></section>
+      <section id="missing"><h2>不足情報</h2><ul id="missing-list"></ul></section>
+      <section id="warnings"><h2>注意事項</h2><ul id="warnings-list"></ul></section>
+      <section id="survey">
+        <h2>有料化したら使いたいですか？</h2>
+        <button type="button" id="survey-yes">はい</button>
+        <button type="button" id="survey-no">いいえ</button>
+        <p id="survey-thanks" hidden>ありがとうございます！</p>
+      </section>
+    </div>
+  </main>
+</div>
+
 <script type="module" src="./src/main.ts"></script>
 </body>
 </html>
