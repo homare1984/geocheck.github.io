@@ -213,11 +213,12 @@ body {
 .dash-card {
   position: relative;
   z-index: 2;
-  background: #c9cdf0;
+  background: #fff;
+  border: 1px solid var(--border);
   border-radius: 22px;
   padding: 1.5rem 1.6rem 1.4rem;
   color: var(--ink);
-  box-shadow: 0 24px 60px rgba(15, 18, 34, 0.18);
+  box-shadow: 0 24px 60px rgba(15, 18, 34, 0.14);
   animation: bob 5s ease-in-out infinite;
 }
 @keyframes bob {
@@ -326,8 +327,8 @@ body {
   gap: 0.6rem;
 }
 .dstat {
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(15, 18, 34, 0.08);
+  background: var(--lavender);
+  border: 1px solid var(--border);
   border-radius: 13px;
   padding: 0.7rem 0.4rem;
   text-align: center;
@@ -369,6 +370,11 @@ body {
   transition: color 0.2s, transform 0.2s;
 }
 .logo-word:hover { color: var(--blue); transform: translateY(-2px); }
+.tm-note {
+  margin: 1.2rem 0 0;
+  font-size: 0.68rem;
+  color: #b8bdd4;
+}
 
 /* ============ LP sections ============ */
 .lp-section { padding: 4.5rem 1.5rem; position: relative; }
@@ -413,15 +419,19 @@ body {
   align-items: center;
 }
 .feature-photo {
-  border-radius: 24px;
+  width: min(400px, 100%);
+  margin: 0 auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
   overflow: hidden;
-  transform: rotate(1.5deg);
-  box-shadow: 0 24px 60px rgba(15, 18, 34, 0.2);
+  border: 10px solid #fff;
+  box-shadow: 0 24px 60px rgba(15, 18, 34, 0.18);
 }
 .feature-photo img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* checkbox-style list (non-interactive) */
@@ -450,6 +460,13 @@ body {
 .cbox svg { width: 14px; height: 14px; }
 .check-list strong { font-size: 0.95rem; font-weight: 800; }
 .check-list p { margin: 0.15rem 0 0; font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+
+.check-list.framed li {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+}
 
 /* services: left checklist + right visual */
 .services-wrap {
@@ -516,12 +533,12 @@ body {
 
 /* FAQ accordion */
 .faq-acc {
-  max-width: 720px;
-  margin: 2.2rem auto 0;
+  margin-top: 2.2rem;
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
 }
+.faq-item summary { text-align: left; }
 .faq-item {
   background: #fff;
   border: 1px solid var(--border);
