@@ -61,7 +61,38 @@ export function renderResult(r: AnalysisResult): void {
   );
   if (r.cached) scoreMeta.append(chip("キャッシュ", "sev-cached"));
   hero.append(scoreMeta);
+
+  // Before→After: 改善HTML+JSON-LD適用後の再評価スコア
+  const afterEngineScores = computeEngineScores(r.afterRules ?? []);
+  const afterOverall = Math.round(
+    afterEngineScores.reduce((a, s) => a + s.score, 0) /
+      Math.max(afterEngineScores.length, 1)
+  );
+  const delta = afterOverall - overall;
+  const afterWrap = el("div", "score-after");
+  afterWrap.append(el("span", "after-arrow", "→"));
+  const afterRing = el("div", "after-ring-wrap");
+  afterRing.innerHTML = `${ringSvg(afterOverall, 110, 10, scoreColor(afterOverall))}<span class="after-num">${afterOverall}</span>`;
+  afterWrap.append(afterRing);
+  const afterMeta = el("div", "after-meta");
+  afterMeta.append(
+    el("span", "after-label", "改善適用後（推定）"),
+    el(
+      "span",
+      delta > 0 ? "after-delta" : "after-delta flat",
+      delta > 0 ? `+${delta} 改善` : delta === 0 ? "変化なし" : `${delta}`
+    )
+  );
+  afterWrap.append(afterMeta);
+  hero.append(afterWrap);
   summary.append(hero);
+  summary.append(
+    el(
+      "p",
+      "after-note",
+      "※ 改善適用後スコアは、生成された改善HTML＋JSON-LDを適用した場合のルール再評価値です。実際の引用率を保証するものではありません。"
+    )
+  );
 
   const sevCards = el("div", "sev-cards");
   sevCards.append(
@@ -86,6 +117,10 @@ export function renderResult(r: AnalysisResult): void {
     const ring = el("div", "ering-report");
     ring.innerHTML = `${ringSvg(score, 104, 10, scoreColor(score))}<b>${score}</b>`;
     ring.append(el("span", undefined, engine));
+    const after = afterEngineScores.find((s) => s.engine === engine);
+    const d = after ? after.score - score : 0;
+    if (d !== 0)
+      ring.append(el("span", "eng-delta", d > 0 ? `+${d}` : `${d}`));
     engineWrap.append(ring);
   }
 

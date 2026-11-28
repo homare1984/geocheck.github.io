@@ -38,6 +38,7 @@ export interface AnalysisResult {
   fetchedAt: string;
   pageType: PageType;
   rules: RuleResult[];
+  afterRules: RuleResult[]; // 改善HTML+JSON-LD適用後の再評価結果
   issues: Issue[];
   missingInformation: string[];
   recommendedSchema: string[];

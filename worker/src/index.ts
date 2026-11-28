@@ -242,12 +242,17 @@ app.post("/api/analyze", async (c) => {
       improved.html
     );
 
+    // Afterスコア: 改善HTML（JSON-LD注入済み）を再解析して適用後ルール結果を算出
+    const afterPage = preprocess(improved.html, fetched.finalUrl);
+    const afterRules = runRuleEngine(afterPage, fetched.finalUrl);
+
     const result: AnalysisResult = {
       url: normalized,
       finalUrl: fetched.finalUrl,
       fetchedAt: new Date().toISOString(),
       pageType: (llmOut?.page_type ?? "other") as PageType,
       rules,
+      afterRules,
       issues: llmOut?.issues ?? [],
       missingInformation,
       recommendedSchema,
