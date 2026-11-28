@@ -24,29 +24,99 @@
 <div id="landing">
 
   <section class="hero">
-    <p class="hero-eyebrow">Generative Engine Optimization</p>
-    <h1 class="hero-title">
-      AI検索に、<span class="accent">選ばれる</span><br>サイトを作る。
-    </h1>
-    <p class="hero-sub">
-      ChatGPT・Claude・Gemini・Grok・DeepSeek。<br>
-      主要なAI検索エンジンがあなたのサイトをどう「読む」かを診断し、<br>
-      修正済みのJSON-LDとHTMLコードまで自動生成します。
-    </p>
+    <div class="hero-grid">
+      <div class="hero-left">
+        <p class="hero-eyebrow">Generative Engine Optimization</p>
+        <h1 class="hero-title">
+          AI検索に、<br><span class="accent">選ばれる</span>サイトを作る。
+        </h1>
+        <p class="hero-sub">
+          ChatGPT・Claude・Gemini・Grok・DeepSeek。<br>
+          主要なAI検索エンジンがあなたのサイトをどう「読む」かを診断し、
+          修正済みのJSON-LDとHTMLコードまで自動生成します。
+        </p>
 
-    <form id="analyze-form" class="hero-form">
-      <div class="search-pill">
-        <input id="url-input" type="url" placeholder="https://example.com/your-page" required>
-        <button type="submit" id="analyze-btn">無料で診断</button>
+        <form id="analyze-form" class="hero-form">
+          <div class="analyze-card">
+            <div class="analyze-head">
+              <span class="analyze-icon">🔎</span>
+              <div class="analyze-headtext">
+                <strong>あなたのURLを解析</strong>
+                <small>AI視認性スコアを今すぐ取得</small>
+              </div>
+            </div>
+            <input id="url-input" type="url" placeholder="https://example.com/your-page" required>
+            <button type="submit" id="analyze-btn">無料で診断&nbsp;→</button>
+            <p class="hero-note">登録不要 · 1日3回まで無料</p>
+            <div id="turnstile-widget"></div>
+          </div>
+        </form>
       </div>
-      <p class="hero-note">登録不要 · 1日3回まで無料</p>
-      <div id="turnstile-widget"></div>
-    </form>
 
-    <div class="hero-stats">
-      <div class="stat"><span class="stat-num">6</span><span class="stat-label">カテゴリ<br>横断チェック</span></div>
-      <div class="stat"><span class="stat-num">20+</span><span class="stat-label">機械判定<br>チェック項目</span></div>
-      <div class="stat"><span class="stat-num">5</span><span class="stat-label">主要AI<br>エンジン対応</span></div>
+      <div class="hero-right">
+        <div class="live-badge"><span class="live-dot"></span>プレビュー</div>
+        <div class="dash-card">
+          <div class="dash-head">
+            <div class="dash-title">
+              <span class="dash-icon">📈</span>
+              <div>
+                <strong>AI Visibility Scan</strong>
+                <small>Real-time GEO Score</small>
+              </div>
+            </div>
+            <span class="dash-247">24/7</span>
+          </div>
+          <div class="scan-bar"><div class="scan-fill"></div></div>
+          <div class="engine-rings">
+            <div class="ering">
+              <svg viewBox="0 0 64 64">
+                <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#3747f5"/><stop offset="1" stop-color="#22d3ee"/>
+                </linearGradient></defs>
+                <circle class="ring-bg" cx="32" cy="32" r="26"/>
+                <circle class="ring-val" cx="32" cy="32" r="26" style="--p:92"/>
+              </svg>
+              <b>92</b><span>ChatGPT</span>
+            </div>
+            <div class="ering">
+              <svg viewBox="0 0 64 64">
+                <circle class="ring-bg" cx="32" cy="32" r="26"/>
+                <circle class="ring-val" cx="32" cy="32" r="26" style="--p:88"/>
+              </svg>
+              <b>88</b><span>Claude</span>
+            </div>
+            <div class="ering">
+              <svg viewBox="0 0 64 64">
+                <circle class="ring-bg" cx="32" cy="32" r="26"/>
+                <circle class="ring-val" cx="32" cy="32" r="26" style="--p:85"/>
+              </svg>
+              <b>85</b><span>Gemini</span>
+            </div>
+            <div class="ering">
+              <svg viewBox="0 0 64 64">
+                <circle class="ring-bg" cx="32" cy="32" r="26"/>
+                <circle class="ring-val" cx="32" cy="32" r="26" style="--p:78"/>
+              </svg>
+              <b>78</b><span>Grok</span>
+            </div>
+            <div class="ering">
+              <svg viewBox="0 0 64 64">
+                <circle class="ring-bg" cx="32" cy="32" r="26"/>
+                <circle class="ring-val" cx="32" cy="32" r="26" style="--p:81"/>
+              </svg>
+              <b>81</b><span>DeepSeek</span>
+            </div>
+          </div>
+          <div class="dash-stats">
+            <div class="dstat"><b>24/7</b><small>スキャン</small></div>
+            <div class="dstat"><b>20+</b><small>チェック項目</small></div>
+            <div class="dstat"><b>5</b><small>AIエンジン</small></div>
+          </div>
+        </div>
+        <div class="float-chip chip-a">✓ JSON-LD 自動生成</div>
+        <div class="float-chip chip-b">✓ 改善HTML 出力</div>
+        <div class="dash-dots"><span></span><span class="on"></span><span></span><span></span></div>
+      </div>
     </div>
   </section>
 
