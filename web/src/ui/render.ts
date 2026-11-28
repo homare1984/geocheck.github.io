@@ -62,7 +62,7 @@ export function renderResult(r: AnalysisResult): void {
   if (r.cached) scoreMeta.append(chip("キャッシュ", "sev-cached"));
   hero.append(scoreMeta);
 
-  // Before→After: 改善HTML+JSON-LD適用後の再評価スコア
+  // Before→After: 改善HTML+JSON-LD適用後の再評価スコア（ステータスバー比較）
   const afterEngineScores = computeEngineScores(r.afterRules ?? []);
   const afterOverall = Math.round(
     afterEngineScores.reduce((a, s) => a + s.score, 0) /
@@ -70,20 +70,16 @@ export function renderResult(r: AnalysisResult): void {
   );
   const delta = afterOverall - overall;
   const afterWrap = el("div", "score-after");
-  afterWrap.append(el("span", "after-arrow", "→"));
-  const afterRing = el("div", "after-ring-wrap");
-  afterRing.innerHTML = `${ringSvg(afterOverall, 110, 10, scoreColor(afterOverall))}<span class="after-num">${afterOverall}</span>`;
-  afterWrap.append(afterRing);
-  const afterMeta = el("div", "after-meta");
-  afterMeta.append(
-    el("span", "after-label", "改善適用後（推定）"),
-    el(
-      "span",
-      delta > 0 ? "after-delta" : "after-delta flat",
-      delta > 0 ? `+${delta} 改善` : delta === 0 ? "変化なし" : `${delta}`
-    )
-  );
-  afterWrap.append(afterMeta);
+  const deltaHtml =
+    delta > 0
+      ? `<span class="after-delta">+${delta} 改善</span>`
+      : delta === 0
+        ? `<span class="after-delta flat">変化なし</span>`
+        : `<span class="after-delta flat">${delta}</span>`;
+  afterWrap.innerHTML = `
+    <div class="ba-head"><span class="ba-title">改善コード適用後のスコア（推定）</span>${deltaHtml}</div>
+    <div class="ba-row"><span class="ba-label">現状</span><div class="ba-bar"><i class="before" style="width:${overall}%"></i></div><b>${overall}</b></div>
+    <div class="ba-row"><span class="ba-label">適用後</span><div class="ba-bar"><i style="width:${afterOverall}%"></i></div><b>${afterOverall}</b></div>`;
   hero.append(afterWrap);
   summary.append(hero);
   summary.append(

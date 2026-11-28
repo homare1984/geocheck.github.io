@@ -798,6 +798,7 @@ body {
   display: flex;
   align-items: center;
   gap: 1.6rem;
+  flex-wrap: wrap;
   margin-bottom: 1.3rem;
 }
 .score-ring-wrap { position: relative; width: 140px; height: 140px; flex-shrink: 0; }
@@ -815,32 +816,57 @@ body {
 .score-meta h2 { margin: 0 0 0.2rem; font-size: 1.5rem; }
 .score-caption { margin: 0; color: var(--muted); font-size: 0.95rem; }
 
-/* Before → After score */
+/* Before → After score（ステータスバー比較） */
 .score-after {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  margin-left: auto;
-  padding: 0.9rem 1.2rem;
+  width: 100%;
+  padding: 0.9rem 1.2rem 1rem;
   border-radius: 16px;
   background: #ecf7fa;
   border: 1.5px solid #b5dfeb;
 }
-.after-arrow { font-size: 1.6rem; font-weight: 900; color: var(--blue); }
-.after-ring-wrap { position: relative; width: 110px; height: 110px; flex-shrink: 0; }
-.after-num {
-  position: absolute;
-  inset: 0;
+.ba-head {
   display: flex;
   align-items: center;
-  justify-content: center;
-  font-size: 1.9rem;
-  font-weight: 900;
+  gap: 0.7rem;
+  margin-bottom: 0.55rem;
+}
+.ba-title { font-weight: 800; font-size: 0.95rem; color: var(--navy); }
+.ba-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 0.4rem;
+}
+.ba-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+  width: 3em;
+  flex-shrink: 0;
+}
+.ba-bar {
+  flex: 1;
+  height: 10px;
+  background: #d7e8ee;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.ba-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--blue);
+  animation: bafill 0.8s ease;
+}
+.ba-bar i.before { background: #9aa5b1; }
+@keyframes bafill { from { width: 0; } }
+.ba-row b {
   font-family: var(--font-round);
+  font-size: 1.05rem;
+  min-width: 2em;
+  text-align: right;
   color: var(--navy);
 }
-.after-meta { display: flex; flex-direction: column; gap: 0.35rem; }
-.after-label { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
 .after-delta {
   display: inline-block;
   padding: 0.28rem 0.7rem;
@@ -1143,10 +1169,8 @@ pre {
   .ering-report svg { width: 72px; height: 72px; }
   .ering-report b { top: 54px; font-size: 1.2rem; }
   .sev-cards { grid-template-columns: repeat(2, 1fr); }
-  .score-hero { flex-wrap: wrap; }
   .score-ring-wrap { width: 110px; height: 110px; }
   .score-num { font-size: 2rem; }
-  .score-after { margin-left: 0; padding: 0.7rem 0.9rem; }
-  .after-ring-wrap { width: 84px; height: 84px; }
-  .after-num { font-size: 1.4rem; }
+  .score-after { padding: 0.7rem 0.9rem 0.8rem; }
+  .ba-title { font-size: 0.85rem; }
 }
