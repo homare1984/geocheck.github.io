@@ -97,10 +97,9 @@ body {
 .nav-links {
   display: flex;
   gap: 1.9rem;
+  margin-left: auto;
   margin-right: 2rem;
 }
-/* CTAのauto marginで右寄せ（モバイルでnav-linksが消えても右端に保つ） */
-.nav-cta { margin-left: auto; }
 .nav-links a {
   color: var(--muted);
   text-decoration: none;
@@ -1224,6 +1223,8 @@ pre {
 
 @media (max-width: 640px) {
   .nav-links { display: none; }
+  /* リンク非表示時はCTA自身のauto marginで右寄せ */
+  .nav-cta { margin-left: auto; }
   .ering svg { width: 48px; height: 48px; }
   .ering b { top: 16px; font-size: 0.72rem; }
   .ering-report { min-width: 80px; }
