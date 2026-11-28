@@ -25,7 +25,14 @@ body {
   color: var(--ink);
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
+
+#landing,
+#report { flex: 1; }
 
 .accent { color: var(--orange); }
 .squiggle {
@@ -1173,4 +1180,45 @@ pre {
   .score-num { font-size: 2rem; }
   .score-after { padding: 0.7rem 0.9rem 0.8rem; }
   .ba-title { font-size: 0.85rem; }
+
+  /* Report mobile */
+  .report-head { padding: 1rem 1rem 0; gap: 0.8rem; }
+  .report-title { font-size: 1.15rem; }
+  .report-main section { padding: 1.1rem 1rem; border-radius: 14px; }
+  .report-main section h2 { font-size: 1.15rem; }
+  .score-hero { gap: 1rem; }
+  .score-meta h2 { font-size: 1.2rem; }
+  .sev-card b { font-size: 1.7rem; }
+  .actions { flex-wrap: wrap; }
+  .actions button { flex: 1; min-width: 140px; }
+  .tabs { flex-wrap: wrap; }
+  details.issue summary { align-items: flex-start; }
+  .rules-detail ul { font-size: 0.78rem; word-break: break-all; }
+
+  /* improvements table → stacked cards */
+  #improvements-table table,
+  #improvements-table tbody { display: block; }
+  #improvements-table thead { display: none; }
+  #improvements-table tr {
+    display: block;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 0.7rem;
+    padding: 0.6rem 0.8rem;
+    background: #f9faff;
+  }
+  #improvements-table td {
+    display: block;
+    border: 0;
+    padding: 0.25rem 0;
+    font-size: 0.9rem;
+  }
+  #improvements-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--muted);
+    margin-bottom: 0.1rem;
+  }
 }

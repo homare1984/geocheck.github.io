@@ -213,11 +213,18 @@ export function renderResult(r: AnalysisResult): void {
   } else {
     const t = el("table");
     const h = el("thead");
-    h.append(row("th", ["変更項目", "変更理由", "期待される効果"]));
+    const labels = ["変更項目", "変更理由", "期待される効果"];
+    h.append(row("th", labels));
     t.append(h);
     const b = el("tbody");
     for (const i of r.improvements) {
-      b.append(row("td", [i.change, i.reason, i.effect]));
+      const tr = el("tr");
+      [i.change, i.reason, i.effect].forEach((v, idx) => {
+        const td = el("td", undefined, v);
+        td.dataset.label = labels[idx];
+        tr.append(td);
+      });
+      b.append(tr);
     }
     t.append(b);
     impTable.append(t);
