@@ -51,7 +51,7 @@ export function renderResult(r: AnalysisResult): void {
 
   const hero = el("div", "score-hero");
   const ringWrap = el("div", "score-ring-wrap");
-  ringWrap.innerHTML = `${ringSvg(overall, 120, 10, scoreColor(overall))}<span class="score-num">${overall}</span>`;
+  ringWrap.innerHTML = `${ringSvg(overall, 140, 12, scoreColor(overall))}<span class="score-num">${overall}</span>`;
   hero.append(ringWrap);
 
   const scoreMeta = el("div", "score-meta");
@@ -84,7 +84,7 @@ export function renderResult(r: AnalysisResult): void {
   engineWrap.replaceChildren();
   for (const { engine, score } of engineScores) {
     const ring = el("div", "ering-report");
-    ring.innerHTML = `${ringSvg(score, 76, 7, scoreColor(score))}<b>${score}</b>`;
+    ring.innerHTML = `${ringSvg(score, 88, 8, scoreColor(score))}<b>${score}</b>`;
     ring.append(el("span", undefined, engine));
     engineWrap.append(ring);
   }

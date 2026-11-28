@@ -787,55 +787,56 @@ body {
 }
 .report-main section h2 {
   margin-top: 0;
-  font-size: 1.18rem;
+  font-size: 1.35rem;
   font-family: var(--font-round);
   color: var(--navy);
 }
+.report-main section { font-size: 1rem; }
 
 /* Score hero (summary) */
 .score-hero {
   display: flex;
   align-items: center;
-  gap: 1.4rem;
-  margin-bottom: 1.2rem;
+  gap: 1.6rem;
+  margin-bottom: 1.3rem;
 }
-.score-ring-wrap { position: relative; width: 120px; height: 120px; flex-shrink: 0; }
+.score-ring-wrap { position: relative; width: 140px; height: 140px; flex-shrink: 0; }
 .score-num {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2.1rem;
+  font-size: 2.6rem;
   font-weight: 900;
   font-family: var(--font-round);
   color: var(--navy);
 }
-.score-meta h2 { margin: 0 0 0.2rem; }
-.score-caption { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.score-meta h2 { margin: 0 0 0.2rem; font-size: 1.5rem; }
+.score-caption { margin: 0; color: var(--muted); font-size: 0.95rem; }
 
 /* Severity count cards */
 .sev-cards {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0.8rem;
-  margin: 0.8rem 0;
+  gap: 0.9rem;
+  margin: 0.9rem 0;
 }
 .sev-card {
   border-radius: 14px;
-  padding: 0.9rem 0.5rem;
+  padding: 1.1rem 0.5rem;
   text-align: center;
   border: 1.5px solid var(--border);
   background: #f9faff;
 }
 .sev-card b {
   display: block;
-  font-size: 1.7rem;
+  font-size: 2.2rem;
   font-weight: 900;
   font-family: var(--font-round);
   line-height: 1.1;
 }
-.sev-card span { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+.sev-card span { font-size: 0.88rem; font-weight: 700; color: var(--muted); }
 .sev-card.sev-critical b { color: #ef4444; }
 .sev-card.sev-warning b { color: #f59e0b; }
 .sev-card.sev-improvement b { color: var(--blue); }
@@ -853,16 +854,16 @@ body {
   position: relative;
   text-align: center;
   flex: 1;
-  min-width: 84px;
-  padding: 0.9rem 0.3rem 0.7rem;
+  min-width: 96px;
+  padding: 1.1rem 0.3rem 0.8rem;
   border: 1px solid var(--border);
   border-radius: 14px;
   background: #f9faff;
 }
 .ering-report b {
   position: absolute;
-  top: 52px; left: 0; right: 0;
-  font-size: 1rem;
+  top: 60px; left: 0; right: 0;
+  font-size: 1.2rem;
   font-weight: 800;
   font-family: var(--font-round);
   color: var(--navy);
@@ -870,8 +871,8 @@ body {
 }
 .ering-report span {
   display: block;
-  margin-top: 0.45rem;
-  font-size: 0.72rem;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
   color: var(--muted);
   font-weight: 700;
 }
@@ -918,7 +919,7 @@ body {
 .sev-fixable { background: #ecfdf3; color: #067647; }
 .sev-cached { background: var(--lavender); color: var(--blue); }
 
-.meta { color: var(--muted); font-size: 0.85rem; }
+.meta { color: var(--muted); font-size: 0.92rem; }
 
 /* Category cards */
 .cat-grid {
@@ -932,16 +933,16 @@ body {
   padding: 0.9rem 1rem;
   background: #f9faff;
 }
-.cat-name { font-weight: 800; font-size: 0.88rem; margin-bottom: 0.4rem; }
+.cat-name { font-weight: 800; font-size: 0.98rem; margin-bottom: 0.4rem; }
 .cat-stats { display: flex; gap: 0.9rem; }
-.cat-stat { font-size: 0.88rem; font-weight: 700; }
+.cat-stat { font-size: 1.05rem; font-weight: 800; }
 .cat-ok { color: #067647; }
 .cat-warn { color: #b54708; }
 .cat-fail { color: #b42318; }
 
 /* Tables */
-table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
-th, td { border: 1px solid var(--border); padding: 0.45rem 0.8rem; text-align: left; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { border: 1px solid var(--border); padding: 0.55rem 0.9rem; text-align: left; }
 th { background: #f9faff; }
 
 /* Issues */
@@ -962,16 +963,16 @@ details.issue summary {
 details.issue summary::-webkit-details-marker { display: none; }
 .sev-badge {
   flex-shrink: 0;
-  padding: 0.15rem 0.75rem;
+  padding: 0.2rem 0.85rem;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 800;
   color: #fff;
 }
 .sev-badge-critical { background: #ef4444; }
 .sev-badge-warning { background: #f59e0b; }
 .sev-badge-improvement { background: var(--blue); }
-.issue-title { font-size: 0.95rem; }
+.issue-title { font-size: 1.05rem; }
 details.issue.sev-critical { border-left: 5px solid #ef4444; background: #fffafa; }
 details.issue.sev-warning { border-left: 5px solid #f59e0b; background: #fffdf7; }
 details.issue.sev-improvement { border-left: 5px solid var(--blue); background: #fafdff; }
@@ -979,24 +980,25 @@ details.issue.sev-improvement { border-left: 5px solid var(--blue); background: 
   margin-top: 0.7rem;
   padding-top: 0.7rem;
   border-top: 1px dashed var(--border);
-  font-size: 0.86rem;
+  font-size: 0.95rem;
 }
 .field { margin: 0.4rem 0; }
 .field-label {
   display: inline-block;
-  min-width: 5.5rem;
+  min-width: 6rem;
   font-weight: 800;
   color: var(--navy);
-  font-size: 0.8rem;
+  font-size: 0.88rem;
 }
-.fixable-note { color: #067647; font-weight: 700; font-size: 0.82rem; margin: 0.5rem 0 0; }
-.no-issues { color: #067647; font-weight: 700; }
+.fixable-note { color: #067647; font-weight: 700; font-size: 0.9rem; margin: 0.5rem 0 0; }
+.no-issues { color: #067647; font-weight: 700; font-size: 1.05rem; }
 
 .rules-detail { margin-top: 1rem; }
+.rules-detail { font-size: 0.95rem; }
 .rules-detail ul {
   list-style: none;
   padding-left: 0.5rem;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   font-family: ui-monospace, "SF Mono", monospace;
 }
 .rule-pass { color: #067647; }
