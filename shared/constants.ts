@@ -1,4 +1,4 @@
-export const PROMPT_VERSION = "v1";
+export const PROMPT_VERSION = "v2";
 export const SCHEMA_VERSION = "1";
 
 export const MAX_BODY_CHARS = 20_000;

@@ -43,7 +43,7 @@ ${wrapUntrusted(page.bodyText)}
     "automatically_fixable": true/false
   }],
   "missing_information": ["ページに存在せず補完できない情報"],
-  "recommended_schema": ["推奨するSchema.org type名"],
+  "recommended_schema": ["推奨するSchema.org type名（効果の高い上位3つまで）"],
   "improvements": [{"change": "変更内容", "reason": "理由", "effect": "期待効果"}]
 }`;
 }
