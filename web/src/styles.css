@@ -807,7 +807,13 @@ body {
 .plan-btn.solid:hover { background: #eef0ff; }
 
 /* CTA */
-.cta-banner-wrap { padding-bottom: 5rem; }
+.cta-banner-wrap {
+  padding-bottom: 5rem;
+  position: relative;
+  overflow: hidden;
+  background-image: radial-gradient(#cfe8f0 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+}
 .cta-simple {
   max-width: 640px;
   margin: 0 auto;
