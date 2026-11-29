@@ -105,6 +105,9 @@ form.addEventListener("submit", async (e) => {
   }
   let token = "";
   if (widgetId !== undefined) {
+    btn.disabled = true;
+    loading.hidden = false;
+    loadingStep.textContent = "認証確認中…";
     // トークンは使い切りのため毎回リセット→実行→発行待ち
     try {
       turnstile.reset(widgetId);
@@ -118,6 +121,8 @@ form.addEventListener("submit", async (e) => {
     }
   }
   if (!token) {
+    btn.disabled = false;
+    loading.hidden = true;
     showError("turnstile_pending", "");
     return;
   }
