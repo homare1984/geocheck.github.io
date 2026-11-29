@@ -74,7 +74,10 @@ function initTurnstile(): void {
   const w = document.getElementById("turnstile-widget");
   if (typeof turnstile !== "undefined" && w) {
     try {
-      widgetId = turnstile.render(w, { sitekey: SITEKEY });
+      widgetId = turnstile.render(w, {
+        sitekey: SITEKEY,
+        execution: "execute",
+      });
     } catch {
       widgetId = undefined;
     }
