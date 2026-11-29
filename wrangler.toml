@@ -8,8 +8,8 @@ FRONTEND_ORIGIN = "https://geocheck.tech"
 
 [[kv_namespaces]]
 binding = "CACHE"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
-preview_id = "REPLACE_WITH_KV_PREVIEW_ID"
+id = "0687196865894fdeb7d47b9f73912a7f"
+preview_id = "82e7a23871144cf289e8a8b8cdaaf543"
 
 # Rate Limiting binding（unsafe bindings）
 [[unsafe.bindings]]
