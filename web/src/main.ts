@@ -90,6 +90,18 @@ form.addEventListener("submit", async (e) => {
   showReport();
   errorBox.hidden = true;
   document.getElementById("result")!.hidden = true;
+
+  if (typeof turnstile === "undefined") {
+    showError("turnstile_blocked", "");
+    return;
+  }
+  const token =
+    widgetId !== undefined ? turnstile.getResponse(widgetId) : "";
+  if (!token) {
+    showError("turnstile_pending", "");
+    return;
+  }
+
   btn.disabled = true;
   loading.hidden = false;
 
@@ -101,10 +113,6 @@ form.addEventListener("submit", async (e) => {
   }, 3000);
 
   try {
-    const token =
-      typeof turnstile !== "undefined" && widgetId !== undefined
-        ? turnstile.getResponse(widgetId)
-        : "dev-no-widget";
     const result = await analyze(urlInput.value.trim(), token);
     renderResult(result);
     lastHtml = result.improvedHtml ?? "";

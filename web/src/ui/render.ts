@@ -330,6 +330,8 @@ export function showError(code: string, message: string): void {
   const messages: Record<string, string> = {
     invalid_url: "URLが正しくありません。https://から始まるURLを入力してください。",
     turnstile_failed: "認証に失敗しました。ページを再読み込みしてください。",
+    turnstile_blocked: "ボット対策がブラウザの保護機能でブロックされています。Braveご利用の場合はShieldsをOFFにするか、別のブラウザでお試しください。",
+    turnstile_pending: "認証を確認しています。数秒待ってから再度お試しください。",
     blocked_target: "このURLは解析対象にできません（内部アドレス等）。",
     unsupported_content_type: "対象がHTMLページではありません。",
     payload_too_large: "ページが大きすぎます（2MB超）。",
