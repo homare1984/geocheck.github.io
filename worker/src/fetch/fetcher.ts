@@ -33,7 +33,7 @@ export interface FetcherDeps {
   userAgent?: string;
 }
 
-const USER_AGENT = "GEOAnalyzer/1.0 (+https://geocheck.github.io; bot)";
+const USER_AGENT = "GEOAnalyzer/1.0 (+https://geocheck.tech; bot)";
 
 export async function fetchUrl(
   rawUrl: string,

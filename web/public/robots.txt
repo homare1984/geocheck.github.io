@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://geocheck.github.io/sitemap.xml
+Sitemap: https://geocheck.tech/sitemap.xml
