@@ -2,7 +2,11 @@ import { analyze, ApiRequestError } from "./api";
 import { renderResult, showError } from "./ui/render";
 
 declare const turnstile:
-  | { render(el: HTMLElement, opts: Record<string, unknown>): string; getResponse(id?: string): string }
+  | {
+      render(el: HTMLElement, opts: Record<string, unknown>): string;
+      getResponse(id?: string): string;
+      execute(id?: string): void;
+    }
   | undefined;
 
 const form = document.getElementById("analyze-form") as HTMLFormElement;
@@ -95,8 +99,19 @@ form.addEventListener("submit", async (e) => {
     showError("turnstile_blocked", "");
     return;
   }
-  const token =
+  let token =
     widgetId !== undefined ? turnstile.getResponse(widgetId) : "";
+  if (!token && widgetId !== undefined) {
+    try {
+      turnstile.execute(widgetId);
+    } catch {
+      // noop: 既に実行中の場合がある
+    }
+    for (let i = 0; i < 40 && !token; i++) {
+      await new Promise((r) => setTimeout(r, 250));
+      token = turnstile.getResponse(widgetId);
+    }
+  }
   if (!token) {
     showError("turnstile_pending", "");
     return;
