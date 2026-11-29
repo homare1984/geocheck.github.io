@@ -6,6 +6,7 @@ declare const turnstile:
       render(el: HTMLElement, opts: Record<string, unknown>): string;
       getResponse(id?: string): string;
       execute(id?: string): void;
+      reset(id?: string): void;
     }
   | undefined;
 
@@ -99,10 +100,11 @@ form.addEventListener("submit", async (e) => {
     showError("turnstile_blocked", "");
     return;
   }
-  let token =
-    widgetId !== undefined ? turnstile.getResponse(widgetId) : "";
-  if (!token && widgetId !== undefined) {
+  let token = "";
+  if (widgetId !== undefined) {
+    // トークンは使い切りのため毎回リセット→実行→発行待ち
     try {
+      turnstile.reset(widgetId);
       turnstile.execute(widgetId);
     } catch {
       // noop: 既に実行中の場合がある
