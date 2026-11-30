@@ -20,12 +20,48 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "ChatGPTに引用されるサイトの3つの特徴",
-  "datePublished": "2026-11-28",
-  "inLanguage": "ja",
-  "author": { "@type": "Organization", "name": "GEOcheck" },
-  "publisher": { "@type": "Organization", "name": "GEOcheck" }
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "ChatGPTに引用されるサイトの3つの特徴",
+      "datePublished": "2026-11-28",
+      "dateModified": "2026-11-29",
+      "inLanguage": "ja",
+      "image": "https://geocheck.tech/og.png",
+      "mainEntityOfPage": "https://geocheck.tech/column/vol2.html",
+      "author": {
+        "@type": "Organization",
+        "name": "GEOcheck"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "GEOcheck"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "トップ",
+          "item": "https://geocheck.tech/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "GEOコラム",
+          "item": "https://geocheck.tech/column/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "vol.2",
+          "item": "https://geocheck.tech/column/vol2.html"
+        }
+      ]
+    }
+  ]
 }
 </script>
 </head>
@@ -44,27 +80,30 @@
   <h1>ChatGPTに引用されるサイトの3つの特徴</h1>
   <p class="col-date">vol.2 · 2026-11-28</p>
 
+  <nav class="toc"><h3>目次</h3><ul><li><a href="#sec1">特徴1：「誰が書いたか」が明確</a></li><li><a href="#sec2">特徴2：見出し構造が整理されている</a></li><li><a href="#sec3">特徴3：構造化データがある</a></li><li><a href="#sec4">まとめ</a></li></ul></nav>
+
   <div class="article-body">
     <p>生成AIに引用されるサイトとされないサイトには、明確な違いがあります。GEOcheckの診断でも重点的にチェックしている、代表的な3つの特徴を紹介します。</p>
 
-    <h2>特徴1：「誰が書いたか」が明確</h2>
+    <h2 id="sec1">特徴1：「誰が書いたか」が明確</h2>
     <p>生成AIは回答の信頼性を重視するため、著者・組織・公開日・更新日がはっきりしているページを好みます。逆に、著者不明・日付なしのページは「どこから来た情報か分からない」ため引用されにくくなります。</p>
     <p>著者名と組織名、そして更新日をページ内に明示するだけでも、AIからの見え方は変わります。</p>
 
-    <h2>特徴2：見出し構造が整理されている</h2>
+    <h2 id="sec2">特徴2：見出し構造が整理されている</h2>
     <p>h1が1つで、h2→h3と階層が整理されているページは、AIが内容の構造を正確に把握できます。h1がなかったり、見出しが飛び級になっていたりすると、ページのテーマを誤認される原因になります。</p>
 
-    <h2>特徴3：構造化データがある</h2>
+    <h2 id="sec3">特徴3：構造化データがある</h2>
     <p>構造化データ（JSON-LD）は「このページは誰が・何について書いているか」を機械的に伝える形式です。Article・Organization・FAQPageといった型を使うと、AIがページの種類や発信者を正確に解釈できるようになります。</p>
     <p>本文を読んで推測するよりも、構造化データで明示されている情報のほうが、AIにとって扱いやすいのです。</p>
 
-    <h2>まとめ</h2>
+    <h2 id="sec4">まとめ</h2>
     <p>この3要素はGEOcheckで機械的にチェックできます。診断ではどの要素が足りないかが具体的に分かり、不足分のコードも自動生成されます。まずは自分のサイトを診断してみてください。</p>
   </div>
 
   <div class="article-cta">
     <a href="../index.html">無料でサイトを診断する →</a>
   </div>
+  <div class="related"><h3>関連記事</h3><ul><li><a href="vol1.html"><span class="vol">vol.1</span>GEO対策（AI検索対策）とは？SEOとの違いを解説</a></li><li><a href="vol3.html"><span class="vol">vol.3</span>AI検索対策は今日から始められる — 最初の3ステップ</a></li><li><a href="vol4.html"><span class="vol">vol.4</span>AI診断ツールを比較 — GEOcheckの優位性とスコアの根拠</a></li></ul></div>
   <a class="col-back" href="./">← GEOコラム一覧へ</a>
 </main>
 

@@ -20,12 +20,48 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "AI診断ツールを比較 — GEOcheckの優位性とスコアの根拠",
-  "datePublished": "2026-11-28",
-  "inLanguage": "ja",
-  "author": { "@type": "Organization", "name": "GEOcheck" },
-  "publisher": { "@type": "Organization", "name": "GEOcheck" }
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "AI診断ツールを比較 — GEOcheckの優位性とスコアの根拠",
+      "datePublished": "2026-11-28",
+      "dateModified": "2026-11-29",
+      "inLanguage": "ja",
+      "image": "https://geocheck.tech/og.png",
+      "mainEntityOfPage": "https://geocheck.tech/column/vol4.html",
+      "author": {
+        "@type": "Organization",
+        "name": "GEOcheck"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "GEOcheck"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "トップ",
+          "item": "https://geocheck.tech/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "GEOコラム",
+          "item": "https://geocheck.tech/column/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "vol.4",
+          "item": "https://geocheck.tech/column/vol4.html"
+        }
+      ]
+    }
+  ]
 }
 </script>
 </head>
@@ -44,10 +80,12 @@
   <h1>AI診断ツールを比較 — GEOcheckの優位性とスコアの根拠</h1>
   <p class="col-date">vol.4 · 2026-11-28</p>
 
+  <nav class="toc"><h3>目次</h3><ul><li><a href="#sec1">GEOツールの比較</a></li><li><a href="#sec2">スコアはどう決まるのか</a></li><li><a href="#sec3">「適用後スコア」は推測ではなく実測値</a></li><li><a href="#sec4">まとめ</a></li></ul></nav>
+
   <div class="article-body">
     <p>「GEO」や「AI検索対策」で検索すると、診断ツールや管理サービスがいくつも見つかります。ただその多くは、月額数千〜数万円のサブスクリプションか、会員登録が必須のサービスです。この記事では、一般的なGEOツールとGEOcheckの違いを整理し、診断スコアがどう計算されているかも説明します。</p>
 
-    <h2>GEOツールの比較</h2>
+    <h2 id="sec1">GEOツールの比較</h2>
     <p>多くのGEOツールは「問題を指摘する」ことが目的のサービスです。モニタリングや順位追跡に特化していて、改善は自分で行う前提になっています。</p>
     <table class="cmp-table">
       <thead>
@@ -63,7 +101,7 @@
     </table>
     <p>GEOcheckは「診断して終わり」ではなく、その場で使える改善コードまで生成するのが特徴です。</p>
 
-    <h2>スコアはどう決まるのか</h2>
+    <h2 id="sec2">スコアはどう決まるのか</h2>
     <p>GEOcheckのスコアは印象評価ではありません。次の2段階で算出しています。</p>
     <ul>
       <li><strong>ルールチェック（20項目以上）</strong> — タイトル・meta description・見出し構造・JSON-LDの有無・著者情報など、AIがページを読むうえで重要な項目を決まったルールで機械的に判定します。同じページなら誰が診断しても同じ結果になります。</li>
@@ -71,16 +109,17 @@
     </ul>
     <p>エンジン別スコア（ChatGPT・Geminiなど）は、各エンジンの特性に合わせてカテゴリの重み付けを変えて算出しています。例えばGeminiは構造化データを、Claudeは信頼性情報を重く見ます。</p>
 
-    <h2>「適用後スコア」は推測ではなく実測値</h2>
+    <h2 id="sec3">「適用後スコア」は推測ではなく実測値</h2>
     <p>診断結果に表示される「改善コード適用後のスコア」は、生成した改善HTML（構造化データ付き）に対して同じルールチェックを再実行した実測値です。自動修正で直せない問題（著者情報の実体など）は適用後も残るため、数字が過剰に盛られることはありません。</p>
 
-    <h2>まとめ</h2>
+    <h2 id="sec4">まとめ</h2>
     <p>GEOツールを選ぶときは「指摘だけか、修正まで届くか」「スコアの根拠が見えるか」の2点を見ると判断しやすくなります。GEOcheckは無料・登録不要で試せるので、まずあなたのサイトのスコアと根拠を見てみてください。</p>
   </div>
 
   <div class="article-cta">
     <a href="../index.html">無料でサイトを診断する →</a>
   </div>
+  <div class="related"><h3>関連記事</h3><ul><li><a href="vol1.html"><span class="vol">vol.1</span>GEO対策（AI検索対策）とは？SEOとの違いを解説</a></li><li><a href="vol2.html"><span class="vol">vol.2</span>ChatGPTに引用されるサイトの3つの特徴</a></li><li><a href="vol3.html"><span class="vol">vol.3</span>AI検索対策は今日から始められる — 最初の3ステップ</a></li></ul></div>
   <a class="col-back" href="./">← GEOコラム一覧へ</a>
 </main>
 

@@ -1590,3 +1590,58 @@ pre {
     margin-bottom: 0.1rem;
   }
 }
+
+/* 記事目次（TOC） */
+.toc {
+  background: #f4f9fb;
+  border: 1px solid #dce9ee;
+  border-radius: 10px;
+  padding: 1.1rem 1.4rem;
+  margin-bottom: 2rem;
+}
+.toc h3 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 0 0 0.5rem;
+  letter-spacing: 0.05em;
+}
+.toc ul { margin: 0; padding-left: 1.1rem; }
+.toc li { margin-bottom: 0.35rem; font-size: 0.92rem; line-height: 1.6; }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc a:hover { color: var(--teal); text-decoration: underline; }
+
+/* 関連記事 */
+.related { margin: 2.4rem 0 1rem; }
+.related h3 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 0 0 0.7rem;
+  letter-spacing: 0.05em;
+}
+.related ul { list-style: none; margin: 0; padding: 0; }
+.related li { margin-bottom: 0.55rem; }
+.related a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #e4ebef;
+  border-radius: 8px;
+  transition: border-color .15s, background .15s;
+}
+.related a:hover { border-color: var(--teal); background: #f4f9fb; }
+.related .vol {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--teal);
+  background: #e6f4f8;
+  border-radius: 4px;
+  padding: 0.15rem 0.45rem;
+}

@@ -1,0 +1,41 @@
+# GEOcheck
+
+> GEOcheck は、Webサイトが ChatGPT・Claude・Gemini などの生成AIに正しく読み取られるかを診断するAI検索対策（GEO）ツールです。URLを入力するだけでスコア診断し、構造化データ（JSON-LD）と改善済みHTMLまで自動生成します。
+
+## 概要
+
+- サービス名: GEOcheck
+- URL: https://geocheck.tech/
+- 種別: Webアプリケーション（登録不要・1日3回まで無料）
+- 対象AI: ChatGPT / Claude / Gemini / Grok / DeepSeek など主要な生成AI
+
+## 主な機能
+
+- **GEOスコア診断**: 対象ページのAI視認性をスコア化（ルールチェック＋LLM評価のハイブリッド）
+- **AIエンジン別スコア**: エンジンごとの読み取りやすさを推定表示
+- **問題検出**: title/description、見出し構造、構造化データ、エンティティ情報などの不足を指摘
+- **改善コード生成**: JSON-LDと改善済みHTMLを自動生成（コピーしてそのまま利用可能）
+- **Before/After**: 改善コード適用後のスコアを再評価して提示
+
+## 料金
+
+- 無料プラン: 登録不要・1日3回まで
+- 有料プラン: 準備中（Coming Soon）
+
+## 特徴
+
+- 会員登録・メールアドレス入力は一切不要
+- 診断の読解・評価はAI（LLM）が担当、改善コード生成は決定論的ルールベースでハルシネーションを防止
+- 適用後スコアは推測ではなく改善HTMLに対する再評価の実測値
+
+## ページ一覧
+
+- [トップ](https://geocheck.tech/): 診断フォーム・機能紹介・料金・FAQ
+- [GEOコラム](https://geocheck.tech/column/): GEO対策の解説記事
+- [お問い合わせ](https://geocheck.tech/contact/): 問い合わせフォーム
+- [プライバシーポリシー](https://geocheck.tech/privacy/): 情報の取り扱い
+
+## 補足
+
+- 診断対象ページのコンテンツは解析のためDeepSeek APIに送信されます
+- sitemap: https://geocheck.tech/sitemap.xml

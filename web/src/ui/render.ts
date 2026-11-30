@@ -336,8 +336,8 @@ export function showError(code: string, message: string): void {
     unsupported_content_type: "対象がHTMLページではありません。",
     payload_too_large: "ページが大きすぎます（2MB超）。",
     rate_limited: "1日の解析回数上限に達しました。明日（JST 0時以降）再度お試しください。",
-    upstream_error: "対象サイトにアクセスできませんでした。",
-    upstream_timeout: "対象サイトの応答がタイムアウトしました。",
+    upstream_error: "対象サイトにアクセスできませんでした。Cloudflare等のセキュリティ設定（WAF・ボット対策）でブロックされている可能性があります。URLをご確認のうえ再試行するか、サイト管理者に当ツールのUser-Agent（GEOcheckBot）の許可をご依頼ください。",
+    upstream_timeout: "対象サイトの応答がタイムアウトしました。サーバーが混雑しているか、海外IPからのアクセスを制限している可能性があります。時間をおいて再度お試しください。",
     internal_error: "内部エラーが発生しました。",
   };
   box.textContent = `${messages[code] ?? message} (${code})`;

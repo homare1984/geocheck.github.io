@@ -52,6 +52,11 @@
         },
         {
           "@type": "Question",
+          "name": "診断はAIがやっているの？",
+          "acceptedAnswer": { "@type": "Answer", "text": "はい。ページの読解と評価はAI（LLM）が担当し、改善コード・JSON-LDの生成は決定論的ルールで行うハイブリッド設計です。" }
+        },
+        {
+          "@type": "Question",
           "name": "無料でどこまで使える？",
           "acceptedAnswer": { "@type": "Answer", "text": "1日3回まで診断・コード生成が無料です。会員登録も不要です。" }
         }
@@ -220,7 +225,7 @@
           </li>
           <li>
             <span class="cbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 6.5" stroke="#45afcc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <div><strong>事実を捏造しない</strong><p>存在しない情報は書き足しません。不足情報は明示して返します。</p></div>
+            <div><strong>AI評価 × ルール生成</strong><p>読解・スコア評価はAI（LLM）、改善コードの生成は決定論的ルール。柔軟な読解力と捏造のない出力を両立しています。</p></div>
           </li>
         </ul>
       </div>
@@ -290,6 +295,10 @@
         <details class="faq-item">
           <summary>生成コードは安全？<span class="faq-icon"></span></summary>
           <p>生成物はすべて決まったルールで変換されます。AIにHTMLを新たに書かせる設計ではないため、存在しない情報が混入しません。分からない情報は「不足情報」として明示されます。</p>
+        </details>
+        <details class="faq-item">
+          <summary>診断はAIがやっているの？<span class="faq-icon"></span></summary>
+          <p>はい。ページの読解と評価はAI（LLM）が担当します。一方、改善コード・JSON-LDの生成はAIに書かせず決定論的なルールで変換するハイブリッド設計です。AIならではの読解力と、事実を捏造しない確かな出力を両立しています。</p>
         </details>
         <details class="faq-item">
           <summary>無料でどこまで使える？<span class="faq-icon"></span></summary>
