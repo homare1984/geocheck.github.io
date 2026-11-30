@@ -48,6 +48,16 @@ document.getElementById("brand-link")!.addEventListener("click", (e) => {
   showLanding();
 });
 
+// レポート表示中にフッターのページ内リンクを押した場合はlandingに戻してからスクロール
+for (const a of document.querySelectorAll<HTMLAnchorElement>('.site-footer a[href^="#"]')) {
+  a.addEventListener("click", (e) => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute("href")!);
+    showLanding();
+    target?.scrollIntoView({ behavior: "smooth" });
+  });
+}
+
 // スクロール出現アニメーション
 const revealObserver = new IntersectionObserver(
   (entries) => {
