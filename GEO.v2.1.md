@@ -1,10 +1,90 @@
-# GEO Analyzer — 実装仕様書 v2.1
+# GEOcheck — 実装仕様書 v2.1
 
 あなたはシニアWebエンジニアです。以下の仕様に従い、任意URLを解析し
 GEO/AEO観点で診断・改善コードを生成するWebサービスを実装してください。
 
 本ドキュメントは「エージェント実行仕様書」です。
 各Phaseには必ず「完了条件」があり、それを満たすまでPhaseを閉じないでください。
+
+---
+
+# v3.0 追補（2026-12: WebMCPピボット）
+
+以下はv2.1以降に実装された変更である。**旧節と矛盾する場合は本追補が正**。
+
+## T1. リブランド
+
+サービス名は「GEOcheck」。GEO診断を基礎レイヤとして残しつつ、
+軸足を「AIエージェント操作対応（WebMCP）診断・コード生成」に移した。
+ターゲットはWeb制作会社・広告代理店・フリーランス。
+
+## T2. 入力方式（§2, §5.5 を上書き）
+
+`POST /api/analyze` の入力は `{ type: "url" | "html", url?, html?, turnstileToken }`。
+
+- `type:"url"`: 従来通り（SSRFガード→取得）
+- `type:"html"`: 貼り付けHTMLを `sanitizePastedHtml()` でサニタイズして解析。
+  `script`/`style`/`svg`/`data:image` は除去するが `form`/`input`/`select`/`button` の構造・属性は保持。
+  キャッシュキーは `html:{sha256[0:32]}`。`url` は任意（canonical判定の基準URL）
+- WAF検出: 403/503 または `cf-mitigated` ヘッダ → `FetchError("waf_blocked")` → HTTP 502。
+  フロントは受信時にHTML貼り付けタブへ自動遷移
+- `ApiErrorCode` に `invalid_input` 追加
+
+## T3. PageModel拡張（§7）
+
+`PageModel` に `forms: FormModel[]` と `registerToolFound: boolean` を追加。
+`FormModel`: `{ index, id?, action?, method?, toolname?, tooldescription?, toolautosubmit, fields: FormFieldModel[], submitLabel? }`
+`FormFieldModel`: `{ tag, name|null, type, label|null, paramDescription|null, required, options }`
+
+## T4. agent_readinessルール（§6に追加カテゴリ）
+
+`worker/src/rules/webmcp.ts`。チェック: `agent.forms` / `agent.declarative_tools` /
+`agent.autosubmit` / `agent.imperative`（registerTool検出）/ `agent.field_names` /
+`agent.field_descriptions` / `agent.form_action` / `agent.submit_control`。
+フォームなしは warn（registerToolで代替可能なため fail ではない）。
+5エンジン全てに重み0.1を配分（既存重みは再配分）。
+
+## T5. WebMCPコード生成（§10に追加）
+
+`worker/src/generate/webmcp.ts`。全て決定論的生成。
+
+- `buildWebmcpHtml`: 既存フォームに宣言型属性を付与したスニペット（宣言型APIはform専用）
+- `buildWebmcpJs`: `document.modelContext.registerTool({name,description,inputSchema,annotations,execute})`
+  - `form_index: null` のツールはフォーム非依存（JSのみ、executeはTODOスタブ）
+  - `if ("modelContext" in document)` ガード（未対応ブラウザでのTypeError防止）
+  - GETフォーム/`read_only:true` ツールに `annotations:{readOnlyHint:true}`
+  - inputSchemaはフォーム構造から合成。executeは `form.elements[name]` 代入＋autosubmit時 `form.requestSubmit()`
+  - ツール名は一意必須のため同名は `_2` 連番化。アクションチップは同一説明を統合
+- `injectWebmcp`: 改善HTMLに宣言型属性＋`<script type="module">registerTool...</script>`を注入した完成版を生成。
+  `improvedHtml`/`htmlDiff`/`afterRules`（再解析）はこの完成版を対象とするため AfterスコアにWebMCP改善が反映される
+
+## T6. LLMスキーマ拡張（§14）
+
+`LLMOutput` に `agent_readiness_summary: string` と
+`webmcp_tools: [{ form_index: number|null, name, description, autosubmit, read_only }]` を追加。
+LLMはツール名・説明・属性フラグの提案のみ行い、コード本文は生成しない（§0原則を維持）。
+
+## T7. フロントUI（§17）
+
+- 入力エリアはタブUI（「URLで診断」/「HTMLソースで診断」+ .html D&D）
+- `waf_blocked` 時は自動でHTMLタブへ切替＋URL引継ぎ＋誘導メッセージ
+- レポートに「Agent Readiness」セクション（LLM認識サマリー＋アクションチップ＋
+  宣言型/命令型の2コードブロック、各コピーボタン付き）
+- エンジン別スコア表記は「AI対応総合スコア（GEO＋エージェント）」
+
+## T8. サイト自身のWebMCP対応
+
+`#analyze-form`（`toolname="analyze_site"`）、お問い合わせフォーム（`send_inquiry`）に
+宣言型属性を付与。`main.ts` で `registerTool({name:"analyze_website"})` を機能検出付きで登録。
+`toolautosubmit` は意図的に未付与（送信はユーザー確認）。
+
+## T9. 補足事実
+
+- WebMCPはChromeのorigin trial（実験段階）。宣言型APIは仕様草案から一旦削除済みで、
+  正規ルートは命令型 `registerTool` のみ。LP/コラム(vol5)では実験仕様である旨を明記
+- `navigator.modelContext` は非推奨→削除済み。`document.modelContext` を使用
+- 法務ページ: `/about/` `/terms/` を新設。`/tokushoho/` はファイルのみ存在し
+  有料化までフッター・sitemapにはリンクしない
 
 
 # 0. 最重要原則（必ず守ること）
