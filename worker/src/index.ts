@@ -164,6 +164,7 @@ app.post("/api/analyze", async (c) => {
     url?: string;
     html?: string;
     turnstileToken?: string;
+    refresh?: boolean;
   };
   try {
     body = await c.req.json();
@@ -223,7 +224,8 @@ app.post("/api/analyze", async (c) => {
 
   writeEvent(env, "analysis_requested");
 
-  const cached = await getCached(env.CACHE, normalized);
+  // refresh=true はキャッシュをバイパス（再診断。クォータは消費する）
+  const cached = body.refresh === true ? null : await getCached(env.CACHE, normalized);
   if (cached) {
     return c.json(cached); // キャッシュヒットはクォータ消費しない
   }

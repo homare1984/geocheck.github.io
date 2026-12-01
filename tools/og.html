@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!-- OG画像（1200x630）生成テンプレート。
+     更新後は headless Chrome で撮影:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+       --headless=new --screenshot=web/public/og.png \
+       --window-size=1200,630 --hide-scrollbars \
+       file://$(pwd)/tools/og.html -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    width:1200px; height:630px; overflow:hidden;
+    background:#eef6fa;
+    background-image:radial-gradient(#c6dcea 1.6px, transparent 1.6px);
+    background-size:22px 22px;
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;
+    color:#1d2b4a; position:relative;
+  }
+  .inner { position:relative; height:100%; padding:56px 72px; }
+  .brand { display:flex; align-items:center; gap:14px; }
+  .mark {
+    width:56px; height:56px; border-radius:16px; background:#16345c;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .brand b { font-size:36px; font-weight:800; letter-spacing:0.5px; }
+  .brand b .c { color:#2ea3cc; }
+  h1 { margin-top:66px; font-size:64px; font-weight:800; line-height:1.28; letter-spacing:1px; }
+  h1 .accent { color:#f59a2f; }
+  .sub { margin-top:26px; font-size:27px; font-weight:700; color:#22406b; }
+  .chips { display:flex; gap:10px; margin-top:34px; }
+  .chip {
+    background:#fff; border:1.5px solid #b9d6e4; border-radius:999px;
+    padding:8px 16px; font-size:18px; font-weight:700; color:#2b6d94;
+  }
+  .chip.mcp { border-color:#f0b25e; color:#c07a1c; }
+  .foot { position:absolute; left:72px; bottom:48px; font-size:22px; color:#33517d; }
+  .ring { position:absolute; right:78px; top:200px; width:300px; height:300px; }
+  .ring .label {
+    position:absolute; left:50%; bottom:-14px; transform:translateX(-50%);
+    background:#f59a2f; color:#fff; font-size:21px; font-weight:800;
+    border-radius:999px; padding:8px 24px; white-space:nowrap;
+    box-shadow:0 4px 10px rgba(245,154,47,.35);
+  }
+  .ring b { position:absolute; left:50%; top:44%; transform:translate(-50%,-50%); font-size:88px; font-weight:800; }
+  .ring span.u { position:absolute; left:50%; top:66%; transform:translateX(-50%); font-size:26px; color:#7d8aa0; }
+</style>
+</head>
+<body>
+  <div class="inner">
+    <div class="brand">
+      <span class="mark">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8.5" stroke="#7fc8dc" stroke-width="2.4"/>
+          <circle cx="12" cy="12" r="3.4" fill="#7fc8dc"/>
+        </svg>
+      </span>
+      <b>GEO<span class="c">check</span></b>
+    </div>
+    <h1>AIに<span class="accent">読まれ</span>、エージェントに<br>使われるサイトへ</h1>
+    <p class="sub">GEO × WebMCP診断 ＋ 改善コードを自動生成</p>
+    <div class="chips">
+      <span class="chip">ChatGPT</span>
+      <span class="chip">Gemini</span>
+      <span class="chip">Claude</span>
+      <span class="chip">DeepSeek</span>
+      <span class="chip">Grok</span>
+      <span class="chip mcp">WebMCP</span>
+    </div>
+    <p class="foot">1日3回まで無料・登録不要 — あなたの作ったサイトはAIに読まれ、使われていますか？</p>
+    <div class="ring">
+      <svg width="300" height="300" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="80" fill="#fff" stroke="#dce8f0" stroke-width="16"/>
+        <circle cx="100" cy="100" r="80" fill="none" stroke="#2ea3cc" stroke-width="16"
+                stroke-linecap="round" stroke-dasharray="502.6" stroke-dashoffset="120.6"
+                transform="rotate(-90 100 100)"/>
+      </svg>
+      <b>76</b><span class="u">/100</span>
+      <div class="label">総合スコア</div>
+    </div>
+  </div>
+</body>
+</html>

@@ -187,8 +187,11 @@ void modelContext
 
 let lastHtml = "";
 let lastJsonLd = "";
+let lastInput: AnalyzeInput | null = null;
 
 const steps = ["取得中…", "解析中…", "診断中…", "コード生成中…"];
+const reanalyzeBtn = document.getElementById("reanalyze-btn") as HTMLButtonElement;
+
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   formError.hidden = true;
@@ -218,6 +221,17 @@ form.addEventListener("submit", async (e) => {
     input = { type: "html", html, url: pageUrl || undefined };
   }
 
+  lastInput = input;
+  await executeAnalysis(input);
+});
+
+// 再診断: キャッシュをバイパスして最新データで解析し直す（クォータ消費）
+reanalyzeBtn.addEventListener("click", async () => {
+  if (!lastInput) return;
+  await executeAnalysis({ ...lastInput, refresh: true });
+});
+
+async function executeAnalysis(input: AnalyzeInput): Promise<void> {
   showReport();
   errorBox.hidden = true;
   document.getElementById("result")!.hidden = true;
@@ -229,6 +243,7 @@ form.addEventListener("submit", async (e) => {
   let token = "";
   if (widgetId !== undefined) {
     btn.disabled = true;
+    reanalyzeBtn.disabled = true;
     loading.hidden = false;
     loadingStep.textContent = "認証確認中…";
     // トークンは使い切りのため毎回リセット→実行→発行待ち
@@ -245,12 +260,14 @@ form.addEventListener("submit", async (e) => {
   }
   if (!token) {
     btn.disabled = false;
+    reanalyzeBtn.disabled = false;
     loading.hidden = true;
     showError("turnstile_pending", "");
     return;
   }
 
   btn.disabled = true;
+  reanalyzeBtn.disabled = true;
   loading.hidden = false;
 
   let stepIdx = 0;
@@ -284,8 +301,9 @@ form.addEventListener("submit", async (e) => {
     clearInterval(timer);
     loading.hidden = true;
     btn.disabled = false;
+    reanalyzeBtn.disabled = false;
   }
-});
+}
 
 // タブ切替
 for (const tab of document.querySelectorAll<HTMLElement>(".tab")) {

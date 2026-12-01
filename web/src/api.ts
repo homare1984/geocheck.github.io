@@ -16,6 +16,8 @@ export interface AnalyzeInput {
   type: "url" | "html";
   url?: string;
   html?: string;
+  /** true でキャッシュをバイパスして再取得（クォータは消費する） */
+  refresh?: boolean;
 }
 
 export async function analyze(
