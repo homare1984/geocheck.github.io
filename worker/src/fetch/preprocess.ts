@@ -14,8 +14,32 @@ export interface JsonLdBlock {
   error?: string;
 }
 
+export interface FormFieldModel {
+  tag: string;
+  name: string | null;
+  type: string;
+  label: string | null;
+  paramDescription: string | null;
+  required: boolean;
+  options: string[];
+}
+
+export interface FormModel {
+  index: number;
+  id: string | null;
+  toolname: string | null;
+  tooldescription: string | null;
+  toolautosubmit: boolean;
+  action: string | null;
+  method: string | null;
+  fields: FormFieldModel[];
+  submitLabel: string | null;
+}
+
 export interface PageModel {
   originalHtml: string;
+  forms: FormModel[];
+  registerToolFound: boolean;
   title: string | null;
   metaDescription: string | null;
   canonical: string | null;
@@ -43,6 +67,28 @@ export interface PageModel {
 
 const REMOVE_SELECTOR =
   "script:not([type='application/ld+json']), style, iframe, noscript, template, svg";
+
+// 貼り付けHTMLのサニタイズ（§WebMCP入力）:
+// script/style/svg/data: URI・on*属性を除去してから解析へ渡す。
+// フォーム構造・属性（toolname等を含む）は保持する。
+export function sanitizePastedHtml(html: string): string {
+  const { document } = parseHTML(html);
+  for (const el of document.querySelectorAll(
+    "script, style, iframe, noscript, template, svg"
+  )) {
+    el.remove();
+  }
+  for (const el of document.querySelectorAll("*")) {
+    for (const name of el.getAttributeNames?.() ?? []) {
+      if (/^on/i.test(name)) el.removeAttribute(name);
+    }
+    for (const attr of ["src", "srcset", "href", "data", "poster"]) {
+      const v = el.getAttribute(attr);
+      if (v && /^data:/i.test(v.trim())) el.setAttribute(attr, "");
+    }
+  }
+  return document.documentElement?.outerHTML ?? "";
+}
 
 function normalizeSpace(s: string): string {
   return s.replace(/\s+/g, " ").trim();
@@ -232,6 +278,60 @@ export function preprocess(html: string, pageUrl: string): PageModel {
     ? normalizeSpace(firstP.textContent ?? "") || null
     : null;
 
+  // WebMCP: フォーム構造とツール宣言の抽出（AIエージェント操作対応の診断材料）
+  const forms: FormModel[] = [];
+  const labelFor = (el: { getAttribute(n: string): string | null }): string | null => {
+    const id = el.getAttribute("id");
+    if (id) {
+      const l = document.querySelector(`label[for="${id}"]`);
+      if (l) return normalizeSpace(l.textContent ?? "") || null;
+    }
+    return null;
+  };
+  for (const form of document.querySelectorAll("form")) {
+    const fields: FormFieldModel[] = [];
+    for (const ctl of form.querySelectorAll("input,select,textarea")) {
+      const tag = ctl.tagName.toLowerCase();
+      const type = (ctl.getAttribute("type") ?? (tag === "input" ? "text" : tag)).toLowerCase();
+      if (["submit", "button", "reset", "hidden", "password", "file"].includes(type)) continue;
+      const wrapLabel = ctl.closest("label");
+      const label =
+        labelFor(ctl) ??
+        (wrapLabel ? normalizeSpace(wrapLabel.textContent ?? "") || null : null) ??
+        ctl.getAttribute("aria-label") ??
+        ctl.getAttribute("aria-description") ??
+        ctl.getAttribute("placeholder") ??
+        null;
+      fields.push({
+        tag,
+        name: ctl.getAttribute("name"),
+        type,
+        label,
+        paramDescription: ctl.getAttribute("toolparamdescription"),
+        required: ctl.hasAttribute("required"),
+        options:
+          tag === "select"
+            ? [...ctl.querySelectorAll("option")].map((o) => normalizeSpace(o.textContent ?? "")).filter(Boolean)
+            : [],
+      });
+    }
+    const submitEl =
+      form.querySelector("button[type='submit'], button:not([type]), input[type='submit']");
+    forms.push({
+      index: forms.length,
+      id: form.getAttribute("id"),
+      toolname: form.getAttribute("toolname"),
+      tooldescription: form.getAttribute("tooldescription"),
+      toolautosubmit: form.hasAttribute("toolautosubmit"),
+      action: form.getAttribute("action"),
+      method: form.getAttribute("method"),
+      fields,
+      submitLabel: submitEl ? normalizeSpace(submitEl.textContent ?? submitEl.getAttribute("value") ?? "") || null : null,
+    });
+  }
+  const registerToolFound =
+    /modelContext\s*\.\s*registerTool|registerTool\s*\(/.test(html);
+
   let bodyText = normalizeSpace(document.body?.textContent ?? "");
   let truncated = false;
   if (bodyText.length > MAX_BODY_CHARS) {
@@ -251,6 +351,8 @@ export function preprocess(html: string, pageUrl: string): PageModel {
 
   return {
     originalHtml: html,
+    forms,
+    registerToolFound,
     title: document.querySelector("title")?.textContent?.trim() || null,
     metaDescription: meta("description"),
     canonical:

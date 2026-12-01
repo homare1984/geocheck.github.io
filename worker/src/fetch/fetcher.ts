@@ -113,7 +113,15 @@ export async function fetchUrl(
     }
 
     if (res.status !== 200) {
+      const cfMitigated = res.headers.get("cf-mitigated");
       await res.body?.cancel();
+      // 403/503 はWAF・ボット対策による拒否が典型（cf-mitigatedは確定証拠）
+      if (res.status === 403 || res.status === 503 || cfMitigated) {
+        throw new FetchError(
+          "waf_blocked",
+          `upstream rejected with status ${res.status}${cfMitigated ? ` (cf-mitigated: ${cfMitigated})` : ""}`
+        );
+      }
       throw new FetchError(
         "upstream_error",
         `upstream returned status ${res.status}`
@@ -132,6 +140,17 @@ export async function fetchUrl(
     }
 
     const html = await readBodyWithLimit(res, maxBytes);
+    // 200でもCloudflareチャレンジページが返ることがある（JSチャレンジ）
+    const head = html.slice(0, 20_000);
+    if (
+      /<title>\s*just a moment/i.test(head) ||
+      /challenge-platform|_cf_chl|cf-browser-verification/i.test(head)
+    ) {
+      throw new FetchError(
+        "waf_blocked",
+        "upstream served a Cloudflare challenge page"
+      );
+    }
     return {
       finalUrl: current.toString(),
       status: 200,

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebMCPとは？AIエージェントにサイトを「使って」もらう時代の対策 | GEOコラム vol.5</title>
+<meta name="description" content="Chrome提案のWebMCPを解説。AIエージェントがサイトの操作を「ツール」として直接呼び出せる仕組みと、toolname属性・registerToolによる実装方法、今から準備すべき理由を紹介します。">
+<link rel="canonical" href="https://geocheck.tech/column/vol5.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="WebMCPとは？AIエージェントにサイトを「使って」もらう時代の対策">
+<meta property="og:description" content="AIが読むだけの時代から、AIエージェントが操作する時代へ。WebMCPの仕組みと実装方法を解説。">
+<meta property="og:image" content="https://geocheck.tech/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://geocheck.tech/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../src/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "WebMCPとは？AIエージェントにサイトを「使って」もらう時代の対策",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "inLanguage": "ja",
+      "image": "https://geocheck.tech/og.png",
+      "mainEntityOfPage": "https://geocheck.tech/column/vol5.html",
+      "author": {
+        "@type": "Organization",
+        "name": "GEOcheck"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "GEOcheck"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "トップ",
+          "item": "https://geocheck.tech/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "GEOコラム",
+          "item": "https://geocheck.tech/column/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "vol.5",
+          "item": "https://geocheck.tech/column/vol5.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<nav class="topnav topnav--bare">
+  <a class="brand" href="../index.html">
+    <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#45afcc" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#45afcc"/></svg>
+    GEOcheck
+  </a>
+  <a class="nav-cta" href="../index.html">無料で診断</a>
+</nav>
+
+<main class="colpage article">
+  <nav class="crumbs"><a href="../index.html">トップ</a> / <a href="./">GEOコラム</a> / vol.5</nav>
+  <h1>WebMCPとは？AIエージェントにサイトを「使って」もらう時代の対策</h1>
+  <p class="col-date">vol.5 · 2026-12-08</p>
+
+  <nav class="toc"><h3>目次</h3><ul><li><a href="#sec1">「読まれる」から「使われる」時代へ</a></li><li><a href="#sec2">WebMCPの仕組み</a></li><li><a href="#sec3">実装方法：宣言型と命令型</a></li><li><a href="#sec4">今から準備すべき理由と注意点</a></li></ul></nav>
+
+  <div class="article-body">
+    <p>これまでのAI対策（GEO）は「AIにサイトを正しく読んでもらう」ことがゴールでした。しかし生成AIは急速に「読むだけ」の存在から、ユーザーの代わりにサイト上で操作を実行する「エージェント」へと進化しています。この記事では、AIエージェントがサイトの操作を直接実行できるようにする新技術「WebMCP」を解説します。</p>
+
+    <h2 id="sec1">「読まれる」から「使われる」時代へ</h2>
+    <p>ChatGPTのエージェントモードや、ブラウザ内で自律的に動くAIエージェントが実用化され始めています。「この商品を調べて注文して」「このサービスに問い合わせて」といった指示に対し、AIがブラウザ上でフォーム入力・ボタンクリック・検索実行を代行する時代が近づいています。</p>
+    <p>従来、AIエージェントは人間と同じように「画面を見て・DOMを推測して」操作するしかなく、フォームの意味や送信先を誤認することも珍しくありませんでした。そこで登場したのがWebMCPです。</p>
+
+    <h2 id="sec2">WebMCPの仕組み</h2>
+    <p>WebMCP（Web Model Context Protocol）は、Chromeチームが提案している実験的なWeb標準です。ページ側が「このサイトではこういう操作ができます」という情報を<strong>ツール（tool）</strong>としてエージェントに公開し、エージェントはDOMを推測せず、そのツールを直接呼び出せます。</p>
+    <ul>
+      <li>フォーム送信だけでなく、検索・資料ダウンロード・予約・購入など、ページが提供する<strong>あらゆる操作</strong>をツール化できます</li>
+      <li>ツールには名前（toolname）・用途説明（tooldescription）・入力スキーマがあり、エージェントは「いつ・何を入れて呼ぶべきか」を正確に判断できます</li>
+      <li>ユーザー確認を挟むか（toolautosubmitの有無）をサイト側が制御できます</li>
+    </ul>
+
+    <h2 id="sec3">実装方法：宣言型と命令型</h2>
+    <p>WebMCPには2つの実装方法があります。</p>
+    <ul>
+      <li><strong>宣言型（Declarative API）</strong>：既存の<code>&lt;form&gt;</code>に<code>toolname</code>・<code>tooldescription</code>・<code>toolautosubmit</code>属性を付け、各入力欄に<code>toolparamdescription</code>で説明を付ける方法。HTMLを書き換えるだけなので導入が手軽です。</li>
+      <li><strong>命令型（Imperative API）</strong>：<code>document.modelContext.registerTool({ name, description, inputSchema, execute })</code>でツールを登録する方法。フォームに限らず、検索実行やカート追加など<strong>任意の操作</strong>をツールとして公開できます。</li>
+    </ul>
+    <p>フォーム主体のページは宣言型が最短で、リッチなUIやフォーム以外の操作は命令型が向いています。両方を併用することも可能です。</p>
+    <p>なお宣言型APIは現在のところ<code>&lt;form&gt;</code>のみが対象で、リンクやボタンなど他の要素を宣言型でツール化する方法はありません。また仕様草案からは宣言型の記述が一旦削除され、Chromeのorigin trialのみで動作している状態です。フォーム以外の操作や将来の互換性を重視するなら命令型registerToolでの実装が堅実です。</p>
+
+    <h2 id="sec4">今から準備すべき理由と注意点</h2>
+    <p>WebMCPはまだChromeのorigin trial（実験段階）であり、正式なWeb標準ではありません。仕様は今後変更される可能性があるため、現時点では「将来への先行投資」として位置づけるのが適切です。</p>
+    <ul>
+      <li><strong>機能検出を入れる</strong>：<code>document.modelContext</code>は未対応ブラウザでは存在しないため、<code>if ("modelContext" in document)</code>でガードしないとTypeErrorになります（本ツールの生成コードは自動でガード済み）。</li>
+      <li><strong><code>document.modelContext</code>を使う</strong>：初期の解説記事にある<code>navigator.modelContext</code>はChrome 150で非推奨・152で削除されました。</li>
+      <li><strong><code>annotations.readOnlyHint</code>を活用</strong>：検索・一覧取得など副作用のないツールに<code>readOnlyHint: true</code>を付けると、エージェントが安全な読み取り操作として判断できます。</li>
+      <li><strong>SPAは登録解除も考える</strong>：<code>registerTool()</code>の第2引数に<code>AbortController</code>の<code>signal</code>を渡すと、画面遷移・コンポーネントのアンマウント時にツール登録を解除できます。</li>
+      <li><strong>入力検証・認可は別途行う</strong>：<code>inputSchema</code>だけに頼らず、<code>execute</code>内とバックエンド側でも型チェック・権限確認・レート制限を実装してください。</li>
+    </ul>
+    <p>一方で、対応コストは小さく済みます。フォームへの属性付与と数行のJSで始められる上、先に対応したサイトはエージェント経由の問い合わせ・購入導線をいち早く確保できます。SEOの初期対応と同じく、早めの実装が先行者利益になります。</p>
+    <p>GEOcheckでは、あなたのサイトのフォーム構造と主要な操作をAIが読み取り、宣言型属性を付与したHTMLと<code>registerTool()</code>のJSコードを自動生成します。生成コードは決定論的ルールで作られるため、存在しない要素を捏造しません。まずは無料診断で、自社サイトの「エージェント操作対応度」を確認してみてください。</p>
+  </div>
+
+  <div class="article-cta">
+    <a href="../index.html">無料でサイトを診断する →</a>
+  </div>
+  <div class="related"><h3>関連記事</h3><ul><li><a href="vol1.html"><span class="vol">vol.1</span>GEO対策（AI検索対策）とは？SEOとの違いを解説</a></li><li><a href="vol3.html"><span class="vol">vol.3</span>AI検索対策は今日から始められる — 最初の3ステップ</a></li><li><a href="vol4.html"><span class="vol">vol.4</span>AI診断ツールを比較 — GEOcheckの優位性とスコアの根拠</a></li></ul></div>
+  <a class="col-back" href="./">← GEOコラム一覧へ</a>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand white">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#7fc8dc" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#7fc8dc"/></svg>
+        GEOcheck
+      </span>
+      <p>AIに読まれ、使われるサイト作りの診断ツール。GEO改善からWebMCP対応コードまで自動生成。</p>
+    </div>
+    <div class="footer-col">
+      <h4>機能</h4>
+      <a href="../index.html#analyze-form">AI診断（GEO＋WebMCP）</a>
+      <a href="../index.html#features">コード自動生成</a>
+      <a href="../index.html#pricing">料金プラン</a>
+    </div>
+    <div class="footer-col">
+      <h4>サポート</h4>
+      <a href="../index.html#faq">よくある質問</a>
+      <a href="./">GEOコラム</a>
+      <a href="../contact/">お問い合わせ</a>
+    </div>
+  </div>
+      <div class="footer-legal"><a href="../about/">運営者情報</a><a href="../terms/">利用規約</a><a href="../privacy/">プライバシーポリシー</a></div>
+  <div class="footer-copy">© 2026 GEOcheck</div>
+</footer>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6e5761ca7372471e87014fc444d3bb07"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

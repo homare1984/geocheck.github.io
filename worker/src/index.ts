@@ -7,10 +7,10 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import type { AnalysisResult, ApiErrorCode, PageType } from "../../shared/types";
 import { LLMOutputSchema } from "../../shared/schemas";
-import { PROMPT_VERSION } from "../../shared/constants";
+import { PROMPT_VERSION, MAX_FETCH_BYTES } from "../../shared/constants";
 import { FetchError, normalizeUrl } from "./url";
 import { fetchUrl } from "./fetch/fetcher";
-import { preprocess } from "./fetch/preprocess";
+import { preprocess, sanitizePastedHtml } from "./fetch/preprocess";
 import { runRuleEngine } from "./rules";
 import { DeepSeekProvider } from "./llm/deepseek";
 import type { LLMProvider } from "./llm/provider";
@@ -18,6 +18,11 @@ import { buildUserPrompt } from "./llm/prompts";
 import { SYSTEM_PROMPT } from "./security/injection";
 import { buildJsonLd, inferSchemaTypes } from "./generate/jsonld";
 import { buildImprovedHtml } from "./generate/html";
+import {
+  buildWebmcpCode,
+  injectWebmcp,
+  type WebmcpToolSpec,
+} from "./generate/webmcp";
 import { createTwoFilesPatch } from "diff";
 import { getCached, putCached } from "./cache";
 import {
@@ -154,7 +159,12 @@ app.post("/api/analyze", async (c) => {
   const env = c.env;
   const ip = c.req.header("cf-connecting-ip") ?? "unknown";
 
-  let body: { url?: string; turnstileToken?: string };
+  let body: {
+    type?: string;
+    url?: string;
+    html?: string;
+    turnstileToken?: string;
+  };
   try {
     body = await c.req.json();
   } catch {
@@ -169,14 +179,46 @@ app.post("/api/analyze", async (c) => {
     return err(c, 429, "rate_limited", "too many requests");
   }
 
+  const inputType = body.type === "html" ? "html" : "url";
   let normalized: string;
+  let pastedHtml: string | null = null;
+  let pastePageUrl: string | null = null;
   try {
-    if (!body.url || !/^https?:\/\//i.test(body.url)) {
-      throw new Error("bad url");
+    if (inputType === "html") {
+      if (typeof body.html !== "string" || body.html.trim().length === 0) {
+        throw new Error("empty html");
+      }
+      if (new TextEncoder().encode(body.html).byteLength > MAX_FETCH_BYTES) {
+        return err(c, 413, "payload_too_large", "pasted html too large");
+      }
+      // 任意URL: canonicalや相対パス判定の基準にする
+      if (body.url && body.url.trim()) {
+        if (!/^https?:\/\//i.test(body.url)) throw new Error("bad url");
+        pastePageUrl = normalizeUrl(body.url);
+      }
+      // 貼り付けHTMLは内容ハッシュでキャッシュ（同一内容はクォータを消費しない）
+      const digest = await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode((pastePageUrl ?? "") + "\n" + body.html)
+      );
+      const hash = [...new Uint8Array(digest)]
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+      normalized = `html:${hash.slice(0, 32)}`;
+      pastedHtml = body.html;
+    } else {
+      if (!body.url || !/^https?:\/\//i.test(body.url)) {
+        throw new Error("bad url");
+      }
+      normalized = normalizeUrl(body.url);
     }
-    normalized = normalizeUrl(body.url);
   } catch {
-    return err(c, 400, "invalid_url", "invalid or unsupported URL");
+    return err(
+      c,
+      400,
+      inputType === "html" ? "invalid_input" : "invalid_url",
+      "invalid or unsupported URL/HTML input"
+    );
   }
 
   writeEvent(env, "analysis_requested");
@@ -205,8 +247,21 @@ app.post("/api/analyze", async (c) => {
   }
 
   try {
-    const fetched = await fetchUrl(body.url!);
+    let fetched: { finalUrl: string; html: string };
+    let registerToolInRaw = false;
+    if (inputType === "html") {
+      // 貼り付けHTML: script等を除去してから解析（registerTool検出は原文で行う）
+      registerToolInRaw =
+        /modelContext\s*\.\s*registerTool|registerTool\s*\(/.test(pastedHtml!);
+      fetched = {
+        finalUrl: pastePageUrl ?? "https://html-input.invalid/",
+        html: sanitizePastedHtml(pastedHtml!),
+      };
+    } else {
+      fetched = await fetchUrl(body.url!);
+    }
     const page = preprocess(fetched.html, fetched.finalUrl);
+    if (registerToolInRaw) page.registerToolFound = true;
     const rules = runRuleEngine(page, fetched.finalUrl);
     const warnings = [...page.warnings];
 
@@ -252,19 +307,46 @@ app.post("/api/analyze", async (c) => {
       missingInformation
     );
     const improved = buildImprovedHtml(page, jsonLd, fetched.finalUrl);
+
+    // WebMCP: ツール名・説明はLLMが提案、コード組み立ては決定論的に行う
+    const webmcpTools: WebmcpToolSpec[] = (llmOut?.webmcp_tools ?? [])
+      .filter(
+        (t) =>
+          t.form_index === null ||
+          (t.form_index >= 0 && t.form_index < page.forms.length)
+      )
+      .map((t) => ({
+        form_index: t.form_index,
+        name: t.name,
+        description: t.description,
+        autosubmit: t.autosubmit,
+        read_only: t.read_only,
+      }));
+    const webmcp = buildWebmcpCode(page, webmcpTools);
+
+    // 改善HTMLにWebMCP対応（宣言型属性＋registerTool）を統合した完成版を生成
+    const improvedFinal = injectWebmcp(
+      improved.html,
+      page.forms,
+      webmcp.specs,
+      webmcp.jsCode
+    );
     const htmlDiff = createTwoFilesPatch(
       "original.html",
       "improved.html",
       fetched.html,
-      improved.html
+      improvedFinal
     );
 
-    // Afterスコア: 改善HTML（JSON-LD注入済み）を再解析して適用後ルール結果を算出
-    const afterPage = preprocess(improved.html, fetched.finalUrl);
+    // Afterスコア: 改善HTML（JSON-LD＋WebMCP統合済み）を再解析して適用後ルール結果を算出
+    const afterPage = preprocess(improvedFinal, fetched.finalUrl);
     const afterRules = runRuleEngine(afterPage, fetched.finalUrl);
 
     const result: AnalysisResult = {
-      url: normalized,
+      url:
+        inputType === "html"
+          ? (pastePageUrl ?? normalized)
+          : normalized,
       finalUrl: fetched.finalUrl,
       fetchedAt: new Date().toISOString(),
       pageType: (llmOut?.page_type ?? "other") as PageType,
@@ -274,7 +356,7 @@ app.post("/api/analyze", async (c) => {
       missingInformation,
       recommendedSchema,
       jsonLd,
-      improvedHtml: improved.html,
+      improvedHtml: improvedFinal,
       htmlDiff,
       improvements: [
         ...improved.changes.map((ch) => ({
@@ -282,9 +364,25 @@ app.post("/api/analyze", async (c) => {
           reason: ch.reason,
           effect: ch.effect,
         })),
+        ...(webmcp.htmlCode || webmcp.jsCode
+          ? [
+              {
+                change: "[自動適用] WebMCP対応コードを改善HTMLに統合",
+                reason:
+                  "宣言型属性（toolname等）とregisterTool()を生成HTMLに組み込み済み",
+                effect: "AIエージェントがページの操作をツールとして呼び出し可能",
+              },
+            ]
+          : []),
         ...(llmOut?.improvements ?? []),
       ],
       warnings,
+      agentReadiness: {
+        summary: llmOut?.agent_readiness_summary ?? "",
+        actions: webmcp.actions,
+        htmlCode: webmcp.htmlCode,
+        jsCode: webmcp.jsCode,
+      },
       partial: !llmOut,
       cached: false,
       promptVersion: PROMPT_VERSION,
@@ -301,7 +399,9 @@ app.post("/api/analyze", async (c) => {
       const status =
         e.code === "blocked_target"
           ? 403
-          : e.code === "unsupported_content_type"
+          : e.code === "waf_blocked"
+            ? 502
+            : e.code === "unsupported_content_type"
             ? 415
             : e.code === "payload_too_large"
               ? 413

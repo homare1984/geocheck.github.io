@@ -5,7 +5,8 @@ export type Category =
   | "entity"
   | "content"
   | "trust"
-  | "ai_readability";
+  | "ai_readability"
+  | "agent_readiness";
 
 export type PageType =
   | "corporate"
@@ -46,6 +47,12 @@ export interface AnalysisResult {
   improvedHtml: string | null;
   htmlDiff: string | null;   // 元HTML→improvedHtml のunified diff
   improvements: { change: string; reason: string; effect: string }[];
+  agentReadiness: {
+    summary: string;
+    actions: { name: string; description: string }[];
+    htmlCode: string | null;
+    jsCode: string | null;
+  } | null;
   warnings: string[];
   partial: boolean;
   cached: boolean;
@@ -54,8 +61,10 @@ export interface AnalysisResult {
 
 export type ApiErrorCode =
   | "invalid_url"
+  | "invalid_input"
   | "turnstile_failed"
   | "blocked_target"
+  | "waf_blocked"
   | "unsupported_content_type"
   | "payload_too_large"
   | "rate_limited"

@@ -3,9 +3,11 @@ import type { PageModel } from "../fetch/preprocess";
 import { technicalRules } from "./technical";
 import { structuredDataRules } from "./structuredData";
 import { entityRules } from "./entity";
+import { webmcpRules } from "./webmcp";
 
 export function runRuleEngine(page: PageModel, finalUrl: string): RuleResult[] {
   return [
+    ...webmcpRules(page),
     ...technicalRules(page, finalUrl),
     ...structuredDataRules(page),
     ...entityRules(page),

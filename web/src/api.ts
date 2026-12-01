@@ -12,14 +12,20 @@ export class ApiRequestError extends Error {
   }
 }
 
+export interface AnalyzeInput {
+  type: "url" | "html";
+  url?: string;
+  html?: string;
+}
+
 export async function analyze(
-  url: string,
+  input: AnalyzeInput,
   turnstileToken: string
 ): Promise<AnalysisResult> {
   const res = await fetch(`${API_BASE}/api/analyze`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ url, turnstileToken }),
+    body: JSON.stringify({ ...input, turnstileToken }),
   });
   const body = await res.json();
   if (!res.ok) {

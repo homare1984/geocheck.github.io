@@ -33,19 +33,19 @@
   <h1>お問い合わせ</h1>
   <p class="col-lead">診断結果や機能についてのご質問、ご意見はこちらからお送りください。</p>
 
-  <form id="contact-form" class="contact-form" novalidate>
+  <form id="contact-form" class="contact-form" novalidate toolname="send_inquiry" tooldescription="GEOcheck運営者への問い合わせを送信する。診断結果・機能・不具合などの質問を送る場面で使用する">
     <!-- Formspree: https://formspree.io/f/{FORM_ID} に差し替え -->
     <div class="cf-field">
       <label for="cf-name">お名前 <span class="cf-opt">任意</span></label>
-      <input id="cf-name" name="name" type="text" autocomplete="name" maxlength="80">
+      <input id="cf-name" name="name" type="text" autocomplete="name" maxlength="80" toolparamdescription="問い合わせ者の名前（任意）">
     </div>
     <div class="cf-field">
       <label for="cf-email">メールアドレス <span class="cf-req">必須</span></label>
-      <input id="cf-email" name="email" type="email" autocomplete="email" required>
+      <input id="cf-email" name="email" type="email" autocomplete="email" required toolparamdescription="返信先メールアドレス">
     </div>
     <div class="cf-field">
       <label for="cf-subject">件名 <span class="cf-req">必須</span></label>
-      <select id="cf-subject" name="subject" required>
+      <select id="cf-subject" name="subject" required toolparamdescription="問い合わせ種別">
         <option value="">選択してください</option>
         <option value="診断結果について">診断結果について</option>
         <option value="機能・使い方について">機能・使い方について</option>
@@ -56,7 +56,7 @@
     </div>
     <div class="cf-field">
       <label for="cf-message">お問い合わせ内容 <span class="cf-req">必須</span></label>
-      <textarea id="cf-message" name="message" rows="7" maxlength="2000" required></textarea>
+      <textarea id="cf-message" name="message" rows="7" maxlength="2000" required toolparamdescription="問い合わせ内容"></textarea>
     </div>
     <input type="text" name="_gotcha" class="cf-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p id="cf-status" class="cf-status" role="status" hidden></p>
@@ -72,12 +72,12 @@
         <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#7fc8dc" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#7fc8dc"/></svg>
         GEOcheck
       </span>
-      <p>AI検索時代のサイト診断ツール。あなたのサイトをAIに「理解される」形へ。</p>
+      <p>AIに読まれ、使われるサイト作りの診断ツール。GEO改善からWebMCP対応コードまで自動生成。</p>
     </div>
     <div class="footer-col">
       <h4>機能</h4>
-      <a href="../index.html#features">GEOスコア診断</a>
-      <a href="../index.html#services">コード自動生成</a>
+      <a href="../index.html#analyze-form">AI診断（GEO＋WebMCP）</a>
+      <a href="../index.html#features">コード自動生成</a>
       <a href="../index.html#pricing">料金プラン</a>
     </div>
     <div class="footer-col">
@@ -88,6 +88,7 @@
       <a href="../privacy/">プライバシーポリシー</a>
     </div>
   </div>
+      <div class="footer-legal"><a href="../about/">運営者情報</a><a href="../terms/">利用規約</a><a href="../privacy/">プライバシーポリシー</a></div>
   <div class="footer-copy">© 2026 GEOcheck</div>
 </footer>
 

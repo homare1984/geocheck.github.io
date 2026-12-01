@@ -1,21 +1,25 @@
 # GEOcheck
 
-> GEOcheck は、Webサイトが ChatGPT・Claude・Gemini などの生成AIに正しく読み取られるかを診断するAI検索対策（GEO）ツールです。URLを入力するだけでスコア診断し、構造化データ（JSON-LD）と改善済みHTMLまで自動生成します。
+> GEOcheck は、AI検索対策（GEO）と AIエージェント対策（WebMCP）をまとめて診断するツールです。URLまたはHTMLソースを入力するだけでスコア診断し、構造化データ（JSON-LD）・改善済みHTML・WebMCP対応コード（toolname属性 / registerTool JS）まで自動生成します。
 
 ## 概要
 
 - サービス名: GEOcheck
 - URL: https://geocheck.tech/
 - 種別: Webアプリケーション（登録不要・1日3回まで無料）
-- 対象AI: ChatGPT / Claude / Gemini / Grok / DeepSeek など主要な生成AI
+- 対象ユーザー: Web制作会社・広告代理店・フリーランスなど、サイトの制作・運用に携わる方（クライアントサイトの診断・提案資料としても利用可）
+- 対象AI: ChatGPT / Claude / Gemini / Grok / DeepSeek など主要な生成AI・AIエージェント
 
 ## 主な機能
 
-- **GEOスコア診断**: 対象ページのAI視認性をスコア化（ルールチェック＋LLM評価のハイブリッド）
+- **AI対応度スコア診断**: AI視認性（GEO）＋エージェント操作対応（WebMCP）をスコア化（ルールチェック＋LLM評価のハイブリッド）
 - **AIエンジン別スコア**: エンジンごとの読み取りやすさを推定表示
+- **AIアクション認識**: AIエージェントがページの操作（問い合わせ・検索・購入等）をどう理解したかをプレビュー
+- **WebMCPコード生成**: toolname/tooldescription属性付き宣言型HTMLと、document.modelContext.registerTool() のJSコード（JSON Schema付き）を自動生成
 - **問題検出**: title/description、見出し構造、構造化データ、エンティティ情報などの不足を指摘
 - **改善コード生成**: JSON-LDと改善済みHTMLを自動生成（コピーしてそのまま利用可能）
 - **Before/After**: 改善コード適用後のスコアを再評価して提示
+- **HTML直接診断**: URL取得が困難なサイト（WAF・認証・開発環境）もHTML貼り付けで診断可能
 
 ## 料金
 
@@ -27,13 +31,17 @@
 - 会員登録・メールアドレス入力は一切不要
 - 診断の読解・評価はAI（LLM）が担当、改善コード生成は決定論的ルールベースでハルシネーションを防止
 - 適用後スコアは推測ではなく改善HTMLに対する再評価の実測値
+- WebMCPはChrome提案の実験的仕様（origin trial）に基づく診断・コード生成
 
 ## ページ一覧
 
 - [トップ](https://geocheck.tech/): 診断フォーム・機能紹介・料金・FAQ
-- [GEOコラム](https://geocheck.tech/column/): GEO対策の解説記事
+- [GEOコラム](https://geocheck.tech/column/): GEO・WebMCP対策の解説記事
+- [WebMCPとは？](https://geocheck.tech/column/vol5.html): AIエージェント対策の解説記事
 - [お問い合わせ](https://geocheck.tech/contact/): 問い合わせフォーム
 - [プライバシーポリシー](https://geocheck.tech/privacy/): 情報の取り扱い
+- [運営者情報](https://geocheck.tech/about/): 運営主体について
+- [利用規約](https://geocheck.tech/terms/): サービス利用条件
 
 ## 補足
 

@@ -14,6 +14,7 @@ export const LLMOutputSchema = z.object({
         "content",
         "trust",
         "ai_readability",
+        "agent_readiness",
       ]),
       severity: z.enum(["critical", "warning", "improvement"]),
       issue: z.string(),
@@ -32,6 +33,18 @@ export const LLMOutputSchema = z.object({
       effect: z.string(),
     })
   ),
+  agent_readiness_summary: z.string().catch(""),
+  webmcp_tools: z
+    .array(
+      z.object({
+        form_index: z.number().nullable().catch(null),
+        name: z.string(),
+        description: z.string(),
+        autosubmit: z.boolean().catch(false),
+        read_only: z.boolean().catch(false),
+      })
+    )
+    .catch([]),
 });
 
 export type LLMOutput = z.infer<typeof LLMOutputSchema>;

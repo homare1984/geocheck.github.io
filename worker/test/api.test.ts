@@ -97,6 +97,22 @@ function analyze(url: string, ip = "1.2.3.4", origin?: string) {
   });
 }
 
+function analyzeHtml(html: string, pageUrl?: string, ip = "1.2.3.4") {
+  return SELF.fetch("https://worker/api/analyze", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "cf-connecting-ip": ip,
+    },
+    body: JSON.stringify({
+      type: "html",
+      html,
+      url: pageUrl,
+      turnstileToken: "token",
+    }),
+  });
+}
+
 describe("POST /api/analyze", () => {
   it("解析→診断→生成のフルフローが通る", async () => {
     mockSite("site-a.example.com", service);
@@ -205,6 +221,54 @@ describe("POST /api/analyze", () => {
   it("リテラルIPは 403", async () => {
     const res = await analyze("http://2130706433/", "8.8.8.8");
     expect(res.status).toBe(403);
+  });
+
+  it("upstream 403は waf_blocked で返る", async () => {
+    mockSite("waf.example.com", "blocked", 403);
+    const res = await analyze("https://waf.example.com/", "6.6.6.7");
+    expect(res.status).toBe(502);
+    const body = (await res.json()) as { error: { code: string } };
+    expect(body.error.code).toBe("waf_blocked");
+  });
+
+  const formHtml = `<!DOCTYPE html><html><head><title>お問い合わせ</title>
+    <meta name="description" content="テスト用フォームページ"></head><body>
+    <form id="contact" action="/contact" method="post">
+      <input name="name" type="text"><input name="email" type="email">
+      <textarea name="message"></textarea><button type="submit">送信</button>
+    </form></body></html>`;
+
+  it("HTML貼り付けモード: 外部fetchなしで解析できagentReadinessが返る", async () => {
+    const res = await analyzeHtml(formHtml, "https://site-a.example.com/service", "2.2.2.2");
+    expect(res.status).toBe(200);
+    const r = (await res.json()) as AnalysisResult;
+    expect(r.rules.length).toBeGreaterThan(0);
+    expect(r.agentReadiness).toBeTruthy();
+    expect(r.agentReadiness?.actions.length ?? 0).toBeGreaterThan(0);
+    expect(r.agentReadiness?.htmlCode ?? "").toContain("toolname");
+    expect(r.agentReadiness?.jsCode ?? "").toContain("registerTool");
+    // 対象サイトへのfetchは発生しない（LLMのみ）
+    expect(r.url).toBe("https://site-a.example.com/service");
+  });
+
+  it("HTML貼り付け: 空HTMLは 400 invalid_input", async () => {
+    const res = await analyzeHtml("   ", undefined, "2.2.2.3");
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { error: { code: string } };
+    expect(body.error.code).toBe("invalid_input");
+  });
+
+  it("HTML貼り付け: scriptは除去されて解析される", async () => {
+    const html = `<html><head><title>T</title></head><body>
+      <script>alert(1)</script>
+      <form action="/contact" method="post"><input name="email" type="email"></form>
+      </body></html>`;
+    const res = await analyzeHtml(html, undefined, "2.2.2.4");
+    expect(res.status).toBe(200);
+    const r = (await res.json()) as AnalysisResult;
+    // サニタイズ後もフォームは抽出され、WebMCPコードが生成される
+    expect(r.agentReadiness?.htmlCode ?? "").toContain("toolname");
+    expect(r.improvedHtml ?? "").not.toContain("alert(1)");
   });
 });
 

@@ -17,6 +17,7 @@ const CAT_LABEL: Record<string, string> = {
   content: "コンテンツ",
   trust: "信頼性",
   ai_readability: "AI可読性",
+  agent_readiness: "エージェント操作",
 };
 
 // 円形リングSVG（MVのダッシュボードと同じスタイル）
@@ -57,7 +58,7 @@ export function renderResult(r: AnalysisResult): void {
   const scoreMeta = el("div", "score-meta");
   scoreMeta.append(
     el("h2", undefined, r.partial ? "解析結果（部分）" : "解析結果"),
-    el("p", "score-caption", "GEO総合スコア")
+    el("p", "score-caption", "AI対応総合スコア（GEO＋エージェント）")
   );
   if (r.cached) scoreMeta.append(chip("キャッシュ", "sev-cached"));
   hero.append(scoreMeta);
@@ -151,6 +152,50 @@ export function renderResult(r: AnalysisResult): void {
   for (const rule of r.rules) ul.append(ruleItem(rule));
   details.append(ul);
   catTable.append(details);
+
+  // ===== AIアクション認識 + WebMCPコード =====
+  const arSection = document.getElementById("agent-readiness")!;
+  const ar = r.agentReadiness;
+  document.getElementById("agent-summary")!.textContent =
+    ar?.summary || "（AIによるアクション認識サマリーはありません）";
+  const actionsWrap = document.getElementById("agent-actions")!;
+  actionsWrap.replaceChildren();
+  if (ar && ar.actions.length > 0) {
+    for (const a of ar.actions) {
+      const chipEl = el("span", "action-chip", a.description || a.name);
+      chipEl.title = a.name;
+      actionsWrap.append(chipEl);
+    }
+  } else {
+    actionsWrap.append(
+      el(
+        "p",
+        "meta",
+        "操作可能な要素が検出されませんでした。フォーム設置またはregisterTool()による操作のツール化をご検討ください。"
+      )
+    );
+  }
+  const htmlNote = document.getElementById("webmcp-html-note")!;
+  const jsNote = document.getElementById("webmcp-js-note")!;
+  if (ar?.htmlCode) {
+    htmlNote.textContent =
+      "既存フォームに toolname / tooldescription 属性を付与した改善コード（宣言型APIはフォーム操作向けの方式）。";
+  } else {
+    htmlNote.textContent =
+      "宣言型APIはフォームに属性を付与する方式です。フォームが検出されなかったため宣言型コードはありません — 命令型JSでページの操作をツール化してください。";
+  }
+  if (ar?.jsCode) {
+    jsNote.textContent =
+      "document.modelContext.registerTool() でページの操作をAIツールとして公開するコード。フォーム送信だけでなく、検索・資料請求・購入など任意の操作をツール化できます。";
+  } else {
+    jsNote.textContent =
+      "操作可能な要素が検出されなかったため、生成コードはありません。";
+  }
+  document.querySelector<HTMLElement>("#webmcp-html code")!.textContent =
+    ar?.htmlCode || "(宣言型コードなし — フォーム未検出)";
+  document.querySelector<HTMLElement>("#webmcp-js code")!.textContent =
+    ar?.jsCode || "(生成コードなし)";
+  arSection.hidden = false;
 
   // ===== 検出された問題 =====
   const issuesSection = document.getElementById("issues")!;
@@ -332,7 +377,10 @@ export function showError(code: string, message: string): void {
     turnstile_failed: "認証に失敗しました。ページを再読み込みしてください。",
     turnstile_blocked: "ボット対策がブラウザの保護機能でブロックされています。Braveご利用の場合はShieldsをOFFにするか、別のブラウザでお試しください。",
     turnstile_pending: "認証を確認しています。数秒待ってから再度お試しください。",
+    invalid_input: "入力が正しくありません。URLまたはHTMLソースを確認してください。",
     blocked_target: "このURLは解析対象にできません（内部アドレス等）。",
+    waf_blocked:
+      "対象サイトのセキュリティ制限（Cloudflare等のWAF・ボット対策）により自動取得できませんでした。「HTMLソースで診断」タブに切り替えました — ブラウザでページを開き「ページのソースを表示」からHTMLをコピーして貼り付けてください。",
     unsupported_content_type: "対象がHTMLページではありません。",
     payload_too_large: "ページが大きすぎます（2MB超）。",
     rate_limited: "1日の解析回数上限に達しました。明日（JST 0時以降）再度お試しください。",

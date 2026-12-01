@@ -11,6 +11,7 @@ const ALL_CATEGORIES: Category[] = [
   "content",
   "trust",
   "ai_readability",
+  "agent_readiness",
 ];
 
 interface Weights {
@@ -20,6 +21,7 @@ interface Weights {
   content: number;
   trust: number;
   ai_readability: number;
+  agent_readiness: number;
 }
 
 // エンジンごとの重み（合計1.0）
@@ -32,42 +34,47 @@ const ENGINE_WEIGHTS: Record<string, Weights> = {
   ChatGPT: {
     technical: 0.25,
     structured_data: 0.2,
-    entity: 0.2,
-    content: 0.15,
+    entity: 0.15,
+    content: 0.1,
     trust: 0.15,
     ai_readability: 0.05,
+    agent_readiness: 0.1,
   },
   Claude: {
     technical: 0.25,
     structured_data: 0.2,
-    entity: 0.15,
-    content: 0.1,
-    trust: 0.25,
-    ai_readability: 0.05,
-  },
-  Gemini: {
-    technical: 0.2,
-    structured_data: 0.3,
-    entity: 0.15,
+    entity: 0.1,
     content: 0.1,
     trust: 0.2,
     ai_readability: 0.05,
+    agent_readiness: 0.1,
+  },
+  Gemini: {
+    technical: 0.2,
+    structured_data: 0.25,
+    entity: 0.15,
+    content: 0.1,
+    trust: 0.15,
+    ai_readability: 0.05,
+    agent_readiness: 0.1,
   },
   Grok: {
     technical: 0.2,
     structured_data: 0.15,
     entity: 0.2,
-    content: 0.15,
-    trust: 0.25,
+    content: 0.1,
+    trust: 0.2,
     ai_readability: 0.05,
+    agent_readiness: 0.1,
   },
   DeepSeek: {
-    technical: 0.3,
+    technical: 0.25,
     structured_data: 0.2,
-    entity: 0.15,
+    entity: 0.1,
     content: 0.15,
     trust: 0.15,
     ai_readability: 0.05,
+    agent_readiness: 0.1,
   },
 };
 
