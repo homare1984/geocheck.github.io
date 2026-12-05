@@ -823,6 +823,7 @@ body {
 .article-body p { color: var(--ink); line-height: 1.9; margin: 0 0 1rem; font-size: 0.95rem; }
 .article-body ul { color: var(--ink); line-height: 1.9; margin: 0 0 1rem; }
 .article-body ul li { margin-bottom: 0.5rem; }
+.article-body pre { margin: 0 0 1.2rem; }
 .cmp-table {
   width: 100%;
   border-collapse: collapse;

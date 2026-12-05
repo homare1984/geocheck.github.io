@@ -36,7 +36,7 @@
 ## ページ一覧
 
 - [トップ](https://geocheck.tech/): 診断フォーム・機能紹介・料金・FAQ
-- [GEOコラム](https://geocheck.tech/column/): GEO・WebMCP対策の解説記事
+- [コラム](https://geocheck.tech/column/): GEO・WebMCP対策の解説記事
 - [WebMCPとは？](https://geocheck.tech/column/vol5.html): AIエージェント対策の解説記事
 - [WebMCPのセキュリティ対策](https://geocheck.tech/column/vol6.html): エージェントへの操作委任の安全設計
 - [SEO→GEO→WebMCP](https://geocheck.tech/column/vol7.html): 3つの対策の違いと優先順位
