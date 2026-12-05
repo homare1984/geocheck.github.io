@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>御社のサイト、AIエージェントから「使えないサイト」認定されていませんか | コラム vol.10</title>
+<meta name="description" content="ChatGPTのSite tools対応など、AIエージェントはサイトを『使えるか』で振り分け始めています。制作会社・フリーランス向けに、エージェント対応チェックリスト・実サイトの診断事例・Google/Microsoft/OpenAI/Anthropicの動向をまとめました。">
+<link rel="canonical" href="https://geocheck.tech/column/vol10.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../logo.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="御社のサイト、AIエージェントから「使えないサイト」認定されていませんか">
+<meta property="og:description" content="エージェント対応チェックリスト＋実サイト事例＋各社の動向。制作会社向け。">
+<meta property="og:url" content="https://geocheck.tech/column/vol10.html">
+<meta property="og:image" content="https://geocheck.tech/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://geocheck.tech/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../src/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "御社のサイト、AIエージェントから「使えないサイト」認定されていませんか",
+      "datePublished": "2026-12-05",
+      "dateModified": "2026-12-05",
+      "inLanguage": "ja",
+      "image": "https://geocheck.tech/og.png",
+      "mainEntityOfPage": "https://geocheck.tech/column/vol10.html",
+      "author": {
+        "@type": "Organization",
+        "name": "GEOcheck編集部"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "GEOcheck",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://geocheck.tech/logo.png",
+          "width": 512,
+          "height": 512
+        }
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "トップ", "item": "https://geocheck.tech/" },
+        { "@type": "ListItem", "position": 2, "name": "コラム", "item": "https://geocheck.tech/column/" },
+        { "@type": "ListItem", "position": 3, "name": "vol.10", "item": "https://geocheck.tech/column/vol10.html" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<nav class="topnav topnav--bare">
+  <a class="brand" href="../index.html">
+    <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#45afcc" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#45afcc"/></svg>
+    GEOcheck
+  </a>
+  <a class="nav-cta" href="../index.html">無料で診断</a>
+</nav>
+
+<main class="colpage article">
+  <nav class="crumbs"><a href="../index.html">トップ</a> / <a href="./">コラム</a> / vol.10</nav>
+  <h1>御社のサイト、AIエージェントから「使えないサイト」認定されていませんか</h1>
+  <p class="col-date">vol.10 · 2026-12-05 · <a href="../about/">GEOcheck編集部</a></p>
+
+  <nav class="toc"><h3>目次</h3><ul><li><a href="#sec1">エージェントはすでにサイトを「使っている」</a></li><li><a href="#sec2">「使えないサイト」の典型パターン</a></li><li><a href="#sec3">対応チェックリスト</a></li><li><a href="#sec4">実サイトの診断事例</a></li><li><a href="#sec5">各社の動きを俯瞰する</a></li></ul></nav>
+
+  <div class="article-body">
+    <p>「AIエージェントがサイトを操作する」という話は、まだ未来の話だと思っていませんか。実際にはChatGPTのデスクトップアプリで「Site tools」としてWebMCPツールの発見・呼び出しが実装され、Chromeもorigin trialを開始しています。エージェントはサイトを開いた瞬間、「このサイトはツールとして使えるか」を判定し始めています。制作会社・フリーランスにとっては「納品物の品質」の問題です。</p>
+
+    <h2 id="sec1">エージェントはすでにサイトを「使っている」</h2>
+    <p>WebMCP対応サイトでは、エージェントがフォームを「ツール」として認識し、ユーザーに代わって入力や送信まで行います。対応していないサイトでもエージェントはブラウザ操作で入力を試みますが、ラベルが不十分・フォーム構造が曖昧だと誤操作や断念が起きます。「検索できない」「問い合わせが送れない」サイトは、エージェント経由の機会を静かに逃しています。</p>
+
+    <h2 id="sec2">「使えないサイト」の典型パターン</h2>
+    <ul>
+      <li><strong>フォームにラベル・説明がない</strong>：placeholderだけ・ラベルなしの入力欄は、エージェントにとって「何を入れる欄か」が読めません</li>
+      <li><strong>同名・同型フォームが複数</strong>：ヘッダーとフッターに同じ検索フォームがあると、toolnameの衝突・目的の誤認が起きます</li>
+      <li><strong>フォーム以外の重要操作がツール化されていない</strong>：絞り込み・カート・予約などがJSオンリーだと、エージェントは操作の入口を見つけられません</li>
+      <li><strong>送信処理が特殊</strong>：action・methodが曖昧、submitイベントをJSで差し替えているがエージェント向けの説明がない、など</li>
+    </ul>
+
+    <h2 id="sec3">対応チェックリスト</h2>
+    <ul>
+      <li>全フォームに <code>&lt;label&gt;</code> を付ける（人間にもエージェントにも有効）</li>
+      <li>フォームに <code>toolname</code>（一意）＋<code>tooldescription</code> を付与する</li>
+      <li>説明の薄い欄に <code>toolparamdescription</code> を付ける</li>
+      <li>送信まで任せるなら <code>toolautosubmit</code>、ユーザー確認を挟むなら付けない</li>
+      <li>フォーム以外の操作（検索・絞り込み・状態取得）は <code>registerTool()</code> でツール化する</li>
+      <li>読み取り系には <code>annotations: { readOnlyHint: true }</code> を付ける</li>
+      <li>未対応ブラウザ対策に機能検出 <code>if ("modelContext" in document)</code> を入れる</li>
+      <li>execute内・バックエンドで入力検証と認可を必ず実施する（<a href="vol6.html">vol.6参照</a>）</li>
+    </ul>
+
+    <h2 id="sec4">実サイトの診断事例</h2>
+    <p>実際にGEOcheckで診断したサイトの例（匿名化して紹介）。</p>
+    <ul>
+      <li><strong>大企業のコーポレートサイト</strong>：検索フォームが2つあり、両方に同じ名前を付けようとするとtoolnameが衝突。検証ロジックで連番化（<code>site_search</code> / <code>site_search_footer</code>相当）して解決。さらにinput要素が空っぽで属性ゼロのフォームも発見され、「何を入力する欄かエージェントに伝わらない」問題として指摘されました。</li>
+      <li><strong>OpenAIの想定例</strong>：OpenAIのドキュメントには「文書エディタでコメントを挿入する」等をSite toolsとして呼び出す例が示されています。ツールとして公開すれば、エージェントは「このサイトでこの操作ができる」と判断して呼び出します。</li>
+      <li><strong>当サイト自身</strong>：geocheck.techも診断フォームにtoolname、補助操作にregisterToolを実装済み（dogfooding）。対応エージェントからは「analyze_website」ツールとして見えています。</li>
+    </ul>
+
+    <h2 id="sec5">各社の動きを俯瞰する</h2>
+    <ul>
+      <li><strong>Google × Microsoft</strong>：WebMCPは両社のエンジニアによる共同提案で、W3CのWeb Machine Learning Community Groupで仕様化が進行中。Chromeはorigin trialで実装済みで、公式の予約デモも公開されています。「エージェントがサイトの操作を知る正規ルート」として推進する姿勢は明確です。</li>
+      <li><strong>OpenAI</strong>：ChatGPTデスクトップの内蔵ブラウザに「Site tools」としてWebMCP検出・呼び出しを実装済み。ChatGPT Work・Codexがサイトのツールを発見して操作できます。採用促進のため「WebMCP Challenge」コンテストも開催しており、サイト側の対応を強く求めています。</li>
+      <li><strong>Anthropic</strong>：MCPの生みの親で、WebMCPはそのブラウザ版。ただしClaude for Chromeは現状「指示すればツールを実行できるが、ツールの自動検出は未対応」と報告されています。対応は他2社より一歩遅れている印象ですが、MCP基盤を持つだけに追従は早いと見られます。</li>
+    </ul>
+    <p>3社の動きを見ると方向性は一貫しています — サイトが「操作可能なツール」として公開される未来は確実に来ます。対応コストは宣言型なら属性付与、命令型でも数十行のJSです。先に対応したサイトが「使えるサイト」としてエージェント経由の流入を先に確保できます。GEOcheckなら、対応すべき箇所と実装コードを診断1回で洗い出せます。</p>
+  </div>
+
+  <div class="article-cta">
+    <a href="../index.html">無料でサイトを診断する →</a>
+  </div>
+  <div class="related"><h3>関連記事</h3><ul><li><a href="vol5.html"><span class="vol">vol.5</span>WebMCPとは？AIエージェントにサイトを「使って」もらう時代の対策</a></li><li><a href="vol8.html"><span class="vol">vol.8</span>AIが勝手にフォームを埋めにくる — registerTool実装パターン集</a></li><li><a href="vol9.html"><span class="vol">vol.9</span>フォームに属性を4個足すだけでAI対応完了？ — toolname全仕様の解剖</a></li></ul></div>
+  <a class="col-back" href="./">← コラム一覧へ</a>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand white">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#7fc8dc" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#7fc8dc"/></svg>
+        GEOcheck
+      </span>
+      <p>AIに読まれ、使われるサイト作りの診断ツール。GEO改善からWebMCP対応コードまで自動生成。</p>
+    </div>
+    <div class="footer-col">
+      <h4>機能</h4>
+      <a href="../index.html#analyze-form">AI診断（GEO＋WebMCP）</a>
+      <a href="../index.html#features">コード自動生成</a>
+      <a href="../index.html#pricing">料金プラン</a>
+    </div>
+    <div class="footer-col">
+      <h4>サポート</h4>
+      <a href="../index.html#faq">よくある質問</a>
+      <a href="./">コラム</a>
+      <a href="../contact/">お問い合わせ</a>
+    </div>
+  </div>
+      <div class="footer-legal"><a href="../about/">運営者情報</a><a href="../terms/">利用規約</a><a href="../privacy/">プライバシーポリシー</a></div>
+  <div class="footer-copy">© 2026 GEOcheck</div>
+</footer>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6e5761ca7372471e87014fc444d3bb07"}'></script><!-- End Cloudflare Web Analytics -->
+<script defer src="../track.js"></script>
+</body>
+</html>

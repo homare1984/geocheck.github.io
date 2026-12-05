@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>フォームに属性を4個足すだけでAI対応完了？ — toolname全仕様の解剖 | コラム vol.9</title>
+<meta name="description" content="WebMCP宣言型APIの4属性（toolname/tooldescription/toolparamdescription/toolautosubmit）を完全解剖。属性だけで対応できるケースと限界、フォーム以外をツール化する正規ルートを実例付きで解説します。">
+<link rel="canonical" href="https://geocheck.tech/column/vol9.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../logo.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="フォームに属性を4個足すだけでAI対応完了？ — toolname全仕様の解剖">
+<meta property="og:description" content="宣言型APIの4属性を解剖。フォーム限定の理由と命令型との使い分け。">
+<meta property="og:url" content="https://geocheck.tech/column/vol9.html">
+<meta property="og:image" content="https://geocheck.tech/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://geocheck.tech/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../src/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "フォームに属性を4個足すだけでAI対応完了？ — toolname全仕様の解剖",
+      "datePublished": "2026-12-05",
+      "dateModified": "2026-12-05",
+      "inLanguage": "ja",
+      "image": "https://geocheck.tech/og.png",
+      "mainEntityOfPage": "https://geocheck.tech/column/vol9.html",
+      "author": {
+        "@type": "Organization",
+        "name": "GEOcheck編集部"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "GEOcheck",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://geocheck.tech/logo.png",
+          "width": 512,
+          "height": 512
+        }
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "トップ", "item": "https://geocheck.tech/" },
+        { "@type": "ListItem", "position": 2, "name": "コラム", "item": "https://geocheck.tech/column/" },
+        { "@type": "ListItem", "position": 3, "name": "vol.9", "item": "https://geocheck.tech/column/vol9.html" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<nav class="topnav topnav--bare">
+  <a class="brand" href="../index.html">
+    <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#45afcc" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#45afcc"/></svg>
+    GEOcheck
+  </a>
+  <a class="nav-cta" href="../index.html">無料で診断</a>
+</nav>
+
+<main class="colpage article">
+  <nav class="crumbs"><a href="../index.html">トップ</a> / <a href="./">コラム</a> / vol.9</nav>
+  <h1>フォームに属性を4個足すだけでAI対応完了？ — toolname全仕様の解剖</h1>
+  <p class="col-date">vol.9 · 2026-12-05 · <a href="../about/">GEOcheck編集部</a></p>
+
+  <nav class="toc"><h3>目次</h3><ul><li><a href="#sec1">4つの属性の全仕様</a></li><li><a href="#sec2">Before/After：属性を足すと何が起きるか</a></li><li><a href="#sec3">知っておくべき3つの制約</a></li><li><a href="#sec4">宣言型で足りるケース、命令型が要るケース</a></li></ul></nav>
+
+  <div class="article-body">
+    <p>「フォームに属性をいくつか書くだけでAIエージェント対応になる」— WebMCPの宣言型API（Declarative API）は確かにそういう手軽さを持っています。ただし「完了」と言えるかは、サイトが提供する操作の範囲次第です。全仕様を解剖し、どこまでが属性でカバーできるのかを整理します。</p>
+
+    <h2 id="sec1">4つの属性の全仕様</h2>
+    <p>宣言型APIで使う属性はこの4つです（すべて<code>&lt;form&gt;</code>関連のみ。他要素への適用は仕様にありません）。</p>
+    <ul>
+      <li><strong><code>toolname</code></strong>（form）：ツールの一意な名前。ページ内で重複してはいけません。英小文字snake_case（例：<code>site_search</code>、<code>contact_request</code>）が安全です。</li>
+      <li><strong><code>tooldescription</code></strong>（form）：エージェントが「いつこのツールを使うべきか」を判断する説明文。操作の副作用（送信・登録など）がある場合は明記します。</li>
+      <li><strong><code>toolparamdescription</code></strong>（input/select/textarea）：各入力欄の意味説明。ラベルがない・分かりにくい欄への補完として機能します。</li>
+      <li><strong><code>toolautosubmit</code></strong>（form・真偽属性）：付けるとエージェントが入力→送信まで完結。付けなければ入力までで送信はユーザーの確認に委ねます。</li>
+    </ul>
+    <pre><code>&lt;form action="/contact" method="post"
+      toolname="contact_request"
+      tooldescription="お問い合わせを送信します。氏名・メール・内容が必要です"&gt;
+  &lt;input name="name"  toolparamdescription="お名前"&gt;
+  &lt;input name="email" type="email" toolparamdescription="メールアドレス"&gt;
+  &lt;textarea name="body" toolparamdescription="お問い合わせ内容"&gt;&lt;/textarea&gt;
+  &lt;button type="submit"&gt;送信&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+
+    <h2 id="sec2">Before/After：属性を足すと何が起きるか</h2>
+    <p><strong>Before</strong>：ラベルの薄い検索フォームが2つ（ヘッダー・フッター）あるだけの企業サイトでは、エージェントは「2つの同じ形の入力欄」の区別がつきません。同名ツールの衝突や、どちらがサイト内検索かの誤認が起きます。</p>
+    <p><strong>After</strong>：それぞれに <code>toolname="site_search"</code> / <code>toolname="site_search_footer"</code> のように一意な名前と、目的の説明（tooldescription）を付けると、エージェントは「サイト内を検索するツール」として正しく呼び出せるようになります。</p>
+    <p>また <code>toolparamdescription</code> は「ラベルがある欄」にも付けられますが、不要な重複は避け、ラベル・placeholderが不十分な欄に絞るのが綺麗な実装です。</p>
+
+    <h2 id="sec3">知っておくべき3つの制約</h2>
+    <ul>
+      <li><strong>対象は&lt;form&gt;だけ</strong>：ボタン・リンク・任意のJS操作を宣言型でツール化する方法は仕様上ありません。それらは命令型 <code>registerTool()</code>（<a href="vol8.html">vol.8参照</a>）でカバーします。</li>
+      <li><strong>仕様は流動的</strong>：宣言型APIは一度、仕様草案から削除され、現在はChromeのorigin trialのみで動く状態です。将来変更される可能性を前提に、命令型を主ルート・宣言型を補助と考えるのが堅実です。</li>
+      <li><strong>名前の一意性</strong>：同一toolnameが複数フォームに存在すると衝突します。大規模サイトは命名規則（<code>機能_用途</code>形式など）を先に決めておくと安全です。</li>
+    </ul>
+
+    <h2 id="sec4">宣言型で足りるケース、命令型が要るケース</h2>
+    <ul>
+      <li><strong>宣言型で足りる</strong>：問い合わせ・検索・資料請求など、フォーム送信が中心のサイト。CMSのテンプレートに属性を仕込めば全ページ一括対応も現実的です。</li>
+      <li><strong>命令型が要る</strong>：ログイン・カート操作・絞り込み・SPAの状態遷移・非フォームUI。フォームがないLPでも、主要アクションは命令型でツール化できます。</li>
+      <li><strong>併用</strong>：フォームは宣言型＋非フォーム操作は命令型、という併用が最も手堅い構成です。当サイトもこの形で実装しています（診断フォームにtoolname、検索補助にregisterTool）。</li>
+    </ul>
+    <p>属性を4個足すだけで完了するのは「フォーム主体のサイトの、フォーム部分まで」です。残りを命令型で埋めて初めて「対応完了」と言えます。GEOcheckの診断は、フォームへの宣言型属性と非フォーム操作のregisterToolコードの両方を自動生成します。</p>
+  </div>
+
+  <div class="article-cta">
+    <a href="../index.html">無料でサイトを診断する →</a>
+  </div>
+  <div class="related"><h3>関連記事</h3><ul><li><a href="vol5.html"><span class="vol">vol.5</span>WebMCPとは？AIエージェントにサイトを「使って」もらう時代の対策</a></li><li><a href="vol8.html"><span class="vol">vol.8</span>AIが勝手にフォームを埋めにくる — registerTool実装パターン集</a></li><li><a href="vol6.html"><span class="vol">vol.6</span>WebMCPのセキュリティ対策 — AIエージェントに「操作」を委任する設計原則</a></li></ul></div>
+  <a class="col-back" href="./">← コラム一覧へ</a>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand white">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#7fc8dc" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#7fc8dc"/></svg>
+        GEOcheck
+      </span>
+      <p>AIに読まれ、使われるサイト作りの診断ツール。GEO改善からWebMCP対応コードまで自動生成。</p>
+    </div>
+    <div class="footer-col">
+      <h4>機能</h4>
+      <a href="../index.html#analyze-form">AI診断（GEO＋WebMCP）</a>
+      <a href="../index.html#features">コード自動生成</a>
+      <a href="../index.html#pricing">料金プラン</a>
+    </div>
+    <div class="footer-col">
+      <h4>サポート</h4>
+      <a href="../index.html#faq">よくある質問</a>
+      <a href="./">コラム</a>
+      <a href="../contact/">お問い合わせ</a>
+    </div>
+  </div>
+      <div class="footer-legal"><a href="../about/">運営者情報</a><a href="../terms/">利用規約</a><a href="../privacy/">プライバシーポリシー</a></div>
+  <div class="footer-copy">© 2026 GEOcheck</div>
+</footer>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6e5761ca7372471e87014fc444d3bb07"}'></script><!-- End Cloudflare Web Analytics -->
+<script defer src="../track.js"></script>
+</body>
+</html>

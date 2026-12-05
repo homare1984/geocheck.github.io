@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIが勝手にフォームを埋めにくる — registerTool実装パターン集 | コラム vol.8</title>
+<meta name="description" content="WebMCP命令型API「document.modelContext.registerTool」の実装パターンを実例コードで解説。検索・フォーム入力代行・状態参照・SPA対応の4パターンと、OpenAI Site tools・Claude for Chromeなど各社の対応状況を紹介します。">
+<link rel="canonical" href="https://geocheck.tech/column/vol8.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../logo.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AIが勝手にフォームを埋めにくる — registerTool実装パターン集">
+<meta property="og:description" content="検索・フォーム代行・状態参照・SPA対応の4パターンを実例コードで。">
+<meta property="og:url" content="https://geocheck.tech/column/vol8.html">
+<meta property="og:image" content="https://geocheck.tech/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://geocheck.tech/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../src/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "AIが勝手にフォームを埋めにくる — registerTool実装パターン集",
+      "datePublished": "2026-12-05",
+      "dateModified": "2026-12-05",
+      "inLanguage": "ja",
+      "image": "https://geocheck.tech/og.png",
+      "mainEntityOfPage": "https://geocheck.tech/column/vol8.html",
+      "author": {
+        "@type": "Organization",
+        "name": "GEOcheck編集部"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "GEOcheck",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://geocheck.tech/logo.png",
+          "width": 512,
+          "height": 512
+        }
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "トップ", "item": "https://geocheck.tech/" },
+        { "@type": "ListItem", "position": 2, "name": "コラム", "item": "https://geocheck.tech/column/" },
+        { "@type": "ListItem", "position": 3, "name": "vol.8", "item": "https://geocheck.tech/column/vol8.html" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<nav class="topnav topnav--bare">
+  <a class="brand" href="../index.html">
+    <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#45afcc" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#45afcc"/></svg>
+    GEOcheck
+  </a>
+  <a class="nav-cta" href="../index.html">無料で診断</a>
+</nav>
+
+<main class="colpage article">
+  <nav class="crumbs"><a href="../index.html">トップ</a> / <a href="./">コラム</a> / vol.8</nav>
+  <h1>AIが勝手にフォームを埋めにくる — registerTool実装パターン集</h1>
+  <p class="col-date">vol.8 · 2026-12-05 · <a href="../about/">GEOcheck編集部</a></p>
+
+  <nav class="toc"><h3>目次</h3><ul><li><a href="#sec1">基本形：機能検出＋ツール登録</a></li><li><a href="#sec2">パターン1：検索ツール</a></li><li><a href="#sec3">パターン2：フォーム入力代行</a></li><li><a href="#sec4">パターン3：状態参照ツール</a></li><li><a href="#sec5">パターン4：SPA・動的UIでの登録解除</a></li><li><a href="#sec6">事例と各社の動き</a></li></ul></nav>
+
+  <div class="article-body">
+    <p>WebMCPの命令型API <code>document.modelContext.registerTool()</code> は、サイトの任意の操作をAIエージェントに「ツール」として公開する正規ルートです（<a href="vol5.html">vol.5参照</a>）。今回は、実装者がそのまま使える4つの実装パターンと、実際に動いている事例・各社の対応状況をまとめます。</p>
+
+    <h2 id="sec1">基本形：機能検出＋ツール登録</h2>
+    <p>未対応ブラウザでは <code>document.modelContext</code> 自体が存在せず、そのまま呼ぶとTypeErrorになります。必ず機能検出でガードしてください。</p>
+    <pre><code>if ("modelContext" in document) {
+  await document.modelContext.registerTool({
+    name: "my_tool",                    // snake_case・一意・用途が分かる名前
+    description: "何をするツールか（エージェントが使い分けを判断する説明文）",
+    inputSchema: { type: "object", properties: {} },
+    execute: async (input, { signal }) =&gt; {
+      return "実行結果を示す文字列";
+    },
+  });
+}</code></pre>
+    <ul>
+      <li><code>name</code> / <code>description</code> はエージェントが「いつ・どう使うか」を判断する唯一の情報。用途・副作用を正直に書く</li>
+      <li><code>inputSchema</code> はJSON Schema。エージェントが渡すべき引数を宣言する（ただし強制ではないので <code>execute</code> 内で再検証する — <a href="vol6.html">vol.6参照</a>）</li>
+      <li>副作用のないツールには <code>annotations: { readOnlyHint: true }</code> を付ける</li>
+    </ul>
+
+    <h2 id="sec2">パターン1：検索ツール</h2>
+    <p>サイト内検索・一覧取得は最も典型的な読み取り系ツールです。<code>readOnlyHint: true</code> を付け、エージェント側の中断に連動できるよう <code>signal</code> を <code>fetch</code> に渡します。</p>
+    <pre><code>await document.modelContext.registerTool({
+  name: "search_products",
+  description: "キーワードでサイト内の商品を検索し、結果一覧を返します。",
+  inputSchema: {
+    type: "object",
+    properties: {
+      q: { type: "string", description: "検索キーワード" },
+    },
+    required: ["q"],
+  },
+  annotations: { readOnlyHint: true },
+  execute: async ({ q }, { signal }) =&gt; {
+    const res = await fetch(`/search?q=${encodeURIComponent(q)}`, { signal });
+    if (!res.ok) throw new Error(`検索に失敗: ${res.status}`);
+    return JSON.stringify(await res.json());
+  },
+});</code></pre>
+
+    <h2 id="sec3">パターン2：フォーム入力代行</h2>
+    <p>最も実用性が高いのが「入力まで代行、送信はユーザー確認」のパターンです。<code>form.elements</code> に値を流し込み、<code>requestSubmit()</code> は呼びません（<code>toolautosubmit</code>を付けないのと同じ思想）。</p>
+    <pre><code>await document.modelContext.registerTool({
+  name: "contact_request",
+  description: "お問い合わせフォームに入力します。送信はユーザーの確認後に行います。",
+  inputSchema: {
+    type: "object",
+    properties: {
+      name:  { type: "string", description: "お名前" },
+      email: { type: "string", description: "メールアドレス" },
+      body:  { type: "string", description: "お問い合わせ内容" },
+    },
+    required: ["name", "email", "body"],
+  },
+  execute: async (input) =&gt; {
+    const form = document.getElementById("contact-form");
+    if (!form) return "フォームが見つかりません";
+    for (const key of ["name", "email", "body"]) {
+      const el = form.elements[key];
+      if (el &amp;&amp; key in input) el.value = input[key];
+    }
+    // requestSubmit() は呼ばない：送信はユーザーが確認して行う
+    return "フォームに入力しました。内容を確認して送信してください";
+  },
+});</code></pre>
+
+    <h2 id="sec4">パターン3：状態参照ツール</h2>
+    <p>「今のカート内容」「表示中の案件一覧」など、ページ状態を取得する読み取りツールを併設すると、エージェントは状況を把握してから操作でき、精度が上がります。</p>
+    <pre><code>await document.modelContext.registerTool({
+  name: "get_cart_items",
+  description: "現在のショッピングカートに入っている商品一覧を取得します。",
+  inputSchema: { type: "object", properties: {} },
+  annotations: { readOnlyHint: true },
+  execute: async () =&gt; JSON.stringify(getCartItems()),
+});</code></pre>
+
+    <h2 id="sec5">パターン4：SPA・動的UIでの登録解除</h2>
+    <p>SPAでは画面遷移に合わせてツールを出し分けたい場合、第2引数に <code>AbortController</code> の <code>signal</code> を渡し、不要になった時点で <code>abort()</code> します。</p>
+    <pre><code>const controller = new AbortController();
+await document.modelContext.registerTool(tool, {
+  signal: controller.signal,
+});
+// ページ遷移・アンマウント時に解除
+controller.abort();</code></pre>
+
+    <h2 id="sec6">事例と各社の動き</h2>
+    <p>「実験仕様」と侮るなかれ — エージェント側の実装はすでに始まっています。</p>
+    <ul>
+      <li><strong>OpenAI</strong>：ChatGPTのデスクトップアプリ内蔵ブラウザで、WebMCP準拠のツールを「<strong>Site tools</strong>」として実装済み。ChatGPT WorkやCodexがページのツールを発見して呼び出せます（アドレスバーの「Site tools」から確認可能）。OpenAIは「WebMCP Challenge」という実装コンテストも開催しており、採用を後押ししています。</li>
+      <li><strong>Google × Microsoft</strong>：WebMCPは両社エンジニアの共同提案で、W3CのWeb Machine Learning Community Groupで仕様化が進行中。Chromeではorigin trialとして動作し、公式の予約デモ（appointment booking demo）が公開されています。</li>
+      <li><strong>Anthropic</strong>：MCP（Model Context Protocol）の生みの親で、WebMCPはそのブラウザ版と位置づけられます。ただしClaude for Chromeは現状「指示すればツールを実行できるが、自動でのツール検出は未対応」と報告されています。</li>
+      <li><strong>当サイト</strong>：このGEOcheck自体も<code>registerTool</code>で診断ツールを公開しています（dogfooding）。対応エージェントから「analyze_website」ツールとして呼び出せます。</li>
+    </ul>
+    <p>つまり「対応しても呼ぶ相手がいない」時代はもう終わりつつあります。先にツールを公開したサイトが、エージェント経由の操作導線を先に確保できます。自社サイトにどんなツールを公開すべきかは、GEOcheckの診断がLLMによる提案付きで教えてくれます。</p>
+  </div>
+
+  <div class="article-cta">
+    <a href="../index.html">無料でサイトを診断する →</a>
+  </div>
+  <div class="related"><h3>関連記事</h3><ul><li><a href="vol5.html"><span class="vol">vol.5</span>WebMCPとは？AIエージェントにサイトを「使って」もらう時代の対策</a></li><li><a href="vol6.html"><span class="vol">vol.6</span>WebMCPのセキュリティ対策 — AIエージェントに「操作」を委任する設計原則</a></li><li><a href="vol7.html"><span class="vol">vol.7</span>SEO→GEO→WebMCP。AI対策のゴールポストがまた動いた</a></li></ul></div>
+  <a class="col-back" href="./">← コラム一覧へ</a>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand white">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#7fc8dc" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#7fc8dc"/></svg>
+        GEOcheck
+      </span>
+      <p>AIに読まれ、使われるサイト作りの診断ツール。GEO改善からWebMCP対応コードまで自動生成。</p>
+    </div>
+    <div class="footer-col">
+      <h4>機能</h4>
+      <a href="../index.html#analyze-form">AI診断（GEO＋WebMCP）</a>
+      <a href="../index.html#features">コード自動生成</a>
+      <a href="../index.html#pricing">料金プラン</a>
+    </div>
+    <div class="footer-col">
+      <h4>サポート</h4>
+      <a href="../index.html#faq">よくある質問</a>
+      <a href="./">コラム</a>
+      <a href="../contact/">お問い合わせ</a>
+    </div>
+  </div>
+      <div class="footer-legal"><a href="../about/">運営者情報</a><a href="../terms/">利用規約</a><a href="../privacy/">プライバシーポリシー</a></div>
+  <div class="footer-copy">© 2026 GEOcheck</div>
+</footer>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6e5761ca7372471e87014fc444d3bb07"}'></script><!-- End Cloudflare Web Analytics -->
+<script defer src="../track.js"></script>
+</body>
+</html>

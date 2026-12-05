@@ -40,6 +40,9 @@
 - [WebMCPとは？](https://geocheck.tech/column/vol5.html): AIエージェント対策の解説記事
 - [WebMCPのセキュリティ対策](https://geocheck.tech/column/vol6.html): エージェントへの操作委任の安全設計
 - [SEO→GEO→WebMCP](https://geocheck.tech/column/vol7.html): 3つの対策の違いと優先順位
+- [registerTool実装パターン集](https://geocheck.tech/column/vol8.html): 検索・フォーム代行・状態参照・SPAの実装例
+- [toolname全仕様の解剖](https://geocheck.tech/column/vol9.html): 宣言型API 4属性の仕様と限界
+- [AIエージェントから「使えないサイト」認定？](https://geocheck.tech/column/vol10.html): 制作会社向けチェックリストと各社動向
 - [お問い合わせ](https://geocheck.tech/contact/): 問い合わせフォーム
 - [プライバシーポリシー](https://geocheck.tech/privacy/): 情報の取り扱い
 - [運営者情報](https://geocheck.tech/about/): 運営主体について
