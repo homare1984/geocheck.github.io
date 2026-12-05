@@ -18,6 +18,7 @@ export default defineConfig({
         vol4: resolve(__dirname, "web/column/vol4.html"),
         vol5: resolve(__dirname, "web/column/vol5.html"),
         vol6: resolve(__dirname, "web/column/vol6.html"),
+        vol7: resolve(__dirname, "web/column/vol7.html"),
         contact: resolve(__dirname, "web/contact/index.html"),
         privacy: resolve(__dirname, "web/privacy/index.html"),
         about: resolve(__dirname, "web/about/index.html"),
