@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebMCPのセキュリティ対策 — AIエージェントに「操作」を委任する設計原則 | GEOコラム vol.6</title>
+<meta name="description" content="WebMCPでサイトの操作をAIエージェントに公開する際のセキュリティ設計。ツール公開の最小化・inputSchemaに頼らない再検証・ユーザー確認の挟み方・監査の運用まで、実装者が押さえるべき原則を解説します。">
+<link rel="canonical" href="https://geocheck.tech/column/vol6.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../logo.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="WebMCPのセキュリティ対策 — AIエージェントに「操作」を委任する設計原則">
+<meta property="og:description" content="ツール公開は新しい攻撃面。最小化・再検証・ユーザー確認・監査の4原則を解説。">
+<meta property="og:url" content="https://geocheck.tech/column/vol6.html">
+<meta property="og:image" content="https://geocheck.tech/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://geocheck.tech/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../src/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "WebMCPのセキュリティ対策 — AIエージェントに「操作」を委任する設計原則",
+      "datePublished": "2026-12-05",
+      "dateModified": "2026-12-05",
+      "inLanguage": "ja",
+      "image": "https://geocheck.tech/og.png",
+      "mainEntityOfPage": "https://geocheck.tech/column/vol6.html",
+      "author": {
+        "@type": "Organization",
+        "name": "GEOcheck編集部"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "GEOcheck",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://geocheck.tech/logo.png",
+          "width": 512,
+          "height": 512
+        }
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "トップ",
+          "item": "https://geocheck.tech/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "GEOコラム",
+          "item": "https://geocheck.tech/column/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "vol.6",
+          "item": "https://geocheck.tech/column/vol6.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<nav class="topnav topnav--bare">
+  <a class="brand" href="../index.html">
+    <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#45afcc" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#45afcc"/></svg>
+    GEOcheck
+  </a>
+  <a class="nav-cta" href="../index.html">無料で診断</a>
+</nav>
+
+<main class="colpage article">
+  <nav class="crumbs"><a href="../index.html">トップ</a> / <a href="./">GEOコラム</a> / vol.6</nav>
+  <h1>WebMCPのセキュリティ対策 — AIエージェントに「操作」を委任する設計原則</h1>
+  <p class="col-date">vol.6 · 2026-12-05 · <a href="../about/">GEOcheck編集部</a></p>
+
+  <nav class="toc"><h3>目次</h3><ul><li><a href="#sec1">「読まれる」と「実行される」の違い</a></li><li><a href="#sec2">原則1：公開するツールは最小限に</a></li><li><a href="#sec3">原則2：inputSchemaに頼らず再検証する</a></li><li><a href="#sec4">原則3：副作用のある操作はユーザー確認を挟む</a></li><li><a href="#sec5">原則4：監査と運用を設計に組み込む</a></li></ul></nav>
+
+  <div class="article-body">
+    <p><a href="vol5.html">前回の記事</a>では、AIエージェントがサイトの操作を直接呼び出せるようにするWebMCPの仕組みを解説しました。ツールを公開するということは、外部のソフトウェアに「サイト上の操作」を委任することです。便利な反面、設計を誤ると被害はユーザーのアカウントやデータに直接及びます。今回は、WebMCPを安全に実装するための設計原則を整理します。</p>
+
+    <h2 id="sec1">「読まれる」と「実行される」の違い</h2>
+    <p>GEO対策が扱うのは「AIに正しく読まれ、引用される」ことでした。情報の受け取り手が変わるだけで、サイト側の状態は変わりません。しかしWebMCPは違います。<code>registerTool()</code>で登録したツールは、エージェントが<strong>実際に実行</strong>します。フォーム送信・検索・状態変更が外部から呼び出せるということは、言い換えれば「新しいAPIを公開する」のと同じです。</p>
+    <p>注意したい脅威は主に2つです。</p>
+    <ul>
+      <li><strong>エージェントの誤操作</strong>：ツール説明が不正確だと、エージェントが意図しないタイミング・引数でツールを呼びます。購入や送信のような副作用のあるツールでは致命的です。</li>
+      <li><strong>間接的なプロンプトインジェクション</strong>：エージェントが読んだ他サイトの内容に悪意の指示が混ざっている場合、それに誘導されてツールを呼ぶ可能性があります。サイト側が「呼ばれても安全な設計」にしておくことが防御になります。</li>
+    </ul>
+
+    <h2 id="sec2">原則1：公開するツールは最小限に</h2>
+    <p>ツール化するのは「そのページでユーザーが実行できる操作」だけにしましょう。管理系・内部向けの操作は公開しません。</p>
+    <ul>
+      <li>ページ上のフォーム・ボタン・リンクが提供する操作だけをツールにする</li>
+      <li>検索・一覧取得など副作用のないツールには<code>annotations.readOnlyHint: true</code>を付け、エージェントが安全なツールを優先して選べるようにする</li>
+      <li>ツール説明・パラメータ説明に内部ID・実装詳細・個人情報を書かない。これらは外部のAIモデルに読まれる文字列です</li>
+      <li>公開するページも限定する。ツールはそのページのコンテキストでのみ登録し、SPAでは画面遷移に合わせて<code>AbortController</code>で登録解除する</li>
+    </ul>
+
+    <h2 id="sec3">原則2：inputSchemaに頼らず再検証する</h2>
+    <p><code>inputSchema</code>は「エージェントへの入力案内」であり、強制力のあるバリデーションではありません。エージェントの生成ミスや、将来の実装差分でスキーマ外の入力が来る可能性を想定します。</p>
+    <ul>
+      <li><code>execute</code>関数内で型・必須・値の範囲を必ず再検証する</li>
+      <li>数値パラメータは上限・下限を、文字列は長さと許容文字をチェックする</li>
+      <li>ツールの呼び出しが最終的に発行する<code>fetch</code>やフォーム送信は、通常のユーザー操作と同じ経路・同じサーバー側検証を通す。WebMCP用にバックエンドを緩めてはいけません</li>
+      <li>認証が必要な操作は、ツール側でもログイン状態を確認し、未ログインならエラーを返して誘導する</li>
+    </ul>
+
+    <h2 id="sec4">原則3：副作用のある操作はユーザー確認を挟む</h2>
+    <p>最も重要な原則です。<code>toolautosubmit</code>を安易に付けないこと。送信・購入・予約・削除など不可逆または履歴の残る操作は、ツール側が「入力まで」を代行し、最終実行はユーザーの確認に留める設計が安全です。</p>
+    <ul>
+      <li><code>toolautosubmit</code>を付けなければ、エージェントは入力まで行い送信はユーザーに委ねられます</li>
+      <li>命令型ツールでも、<code>execute</code>内で確認モーダルを表示する設計にできます</li>
+      <li>ツールの<code>description</code>に副作用を正直に書く（例：「このツールは問い合わせを<strong>送信します</strong>」）。エージェントはこの説明を読んでユーザーに確認を取るか判断します</li>
+      <li>料金・個人情報・契約変更が絡む操作は、ツール化そのものを見送る判断も正当です</li>
+    </ul>
+
+    <h2 id="sec5">原則4：監査と運用を設計に組み込む</h2>
+    <p>公開したツールがいつ・どう呼ばれたかを把握できなければ、異常に気づけません。</p>
+    <ul>
+      <li><code>execute</code>内でツール名と時刻を計測イベントとして記録する（Analytics等への送信）。「どのツールがエージェントに使われているか」は改善にも使えるデータです</li>
+      <li>WebMCPは実験仕様（Chromeのorigin trial）です。宣言型APIが仕様草案から削除された経緯があるように、仕様変更を定期的に追う運用を前提にする</li>
+      <li>クロスオリジンiframe内での登録・呼び出しには制限があります。ウィジェット提供型のサイトは、トップレベルドキュメントで登録する設計を検討してください</li>
+      <li>万が一のために、公開したツールを素早く無効化できる手段（フラグ・デプロイ手順）を決めておく</li>
+    </ul>
+
+    <h2>まとめ：4つの原則</h2>
+    <p>WebMCPのセキュリティは、API公開と同じ考え方で設計できます。<strong>①公開最小化　②再検証　③ユーザー確認　④監査</strong>。この4点を押さえれば、実験段階の仕様でも堅実に先行対応できます。</p>
+    <p>GEOcheckの生成コードもこれらの原則に沿っています。<code>readOnlyHint</code>の自動付与、機能検出ガード、<code>toolautosubmit</code>を付けない設計など、安全側のデフォルトで出力します。自社サイトのエージェント対応度は、無料診断で確認できます。</p>
+  </div>
+
+  <div class="article-cta">
+    <a href="../index.html">無料でサイトを診断する →</a>
+  </div>
+  <div class="related"><h3>関連記事</h3><ul><li><a href="vol5.html"><span class="vol">vol.5</span>WebMCPとは？AIエージェントにサイトを「使って」もらう時代の対策</a></li><li><a href="vol1.html"><span class="vol">vol.1</span>GEO対策（AI検索対策）とは？SEOとの違いを解説</a></li><li><a href="vol3.html"><span class="vol">vol.3</span>AI検索対策は今日から始められる — 最初の3ステップ</a></li></ul></div>
+  <a class="col-back" href="./">← GEOコラム一覧へ</a>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand white">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#7fc8dc" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#7fc8dc"/></svg>
+        GEOcheck
+      </span>
+      <p>AIに読まれ、使われるサイト作りの診断ツール。GEO改善からWebMCP対応コードまで自動生成。</p>
+    </div>
+    <div class="footer-col">
+      <h4>機能</h4>
+      <a href="../index.html#analyze-form">AI診断（GEO＋WebMCP）</a>
+      <a href="../index.html#features">コード自動生成</a>
+      <a href="../index.html#pricing">料金プラン</a>
+    </div>
+    <div class="footer-col">
+      <h4>サポート</h4>
+      <a href="../index.html#faq">よくある質問</a>
+      <a href="./">GEOコラム</a>
+      <a href="../contact/">お問い合わせ</a>
+    </div>
+  </div>
+      <div class="footer-legal"><a href="../about/">運営者情報</a><a href="../terms/">利用規約</a><a href="../privacy/">プライバシーポリシー</a></div>
+  <div class="footer-copy">© 2026 GEOcheck</div>
+</footer>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6e5761ca7372471e87014fc444d3bb07"}'></script><!-- End Cloudflare Web Analytics -->
+<script defer src="../track.js"></script>
+</body>
+</html>

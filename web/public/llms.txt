@@ -38,6 +38,7 @@
 - [トップ](https://geocheck.tech/): 診断フォーム・機能紹介・料金・FAQ
 - [GEOコラム](https://geocheck.tech/column/): GEO・WebMCP対策の解説記事
 - [WebMCPとは？](https://geocheck.tech/column/vol5.html): AIエージェント対策の解説記事
+- [WebMCPのセキュリティ対策](https://geocheck.tech/column/vol6.html): エージェントへの操作委任の安全設計
 - [お問い合わせ](https://geocheck.tech/contact/): 問い合わせフォーム
 - [プライバシーポリシー](https://geocheck.tech/privacy/): 情報の取り扱い
 - [運営者情報](https://geocheck.tech/about/): 運営主体について
