@@ -288,3 +288,23 @@ describe("POST /api/survey", () => {
     expect(bad.status).toBe(400);
   });
 });
+
+describe("POST /api/event", () => {
+  it("allowlistのイベントを204で受け付ける", async () => {
+    const res = await SELF.fetch("https://worker/api/event", {
+      method: "POST",
+      headers: { "content-type": "text/plain" },
+      body: JSON.stringify({ event: "cta_click", attr: "analyze-btn" }),
+    });
+    expect(res.status).toBe(204);
+  });
+
+  it("allowlist外のイベントは400", async () => {
+    const res = await SELF.fetch("https://worker/api/event", {
+      method: "POST",
+      headers: { "content-type": "text/plain" },
+      body: JSON.stringify({ event: "arbitrary_event" }),
+    });
+    expect(res.status).toBe(400);
+  });
+});

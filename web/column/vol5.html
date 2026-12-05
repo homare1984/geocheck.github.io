@@ -7,9 +7,11 @@
 <meta name="description" content="Chrome提案のWebMCPを解説。AIエージェントがサイトの操作を「ツール」として直接呼び出せる仕組みと、toolname属性・registerToolによる実装方法、今から準備すべき理由を紹介します。">
 <link rel="canonical" href="https://geocheck.tech/column/vol5.html">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../logo.png">
 <meta property="og:type" content="article">
 <meta property="og:title" content="WebMCPとは？AIエージェントにサイトを「使って」もらう時代の対策">
 <meta property="og:description" content="AIが読むだけの時代から、AIエージェントが操作する時代へ。WebMCPの仕組みと実装方法を解説。">
+<meta property="og:url" content="https://geocheck.tech/column/vol5.html">
 <meta property="og:image" content="https://geocheck.tech/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://geocheck.tech/og.png">
@@ -24,18 +26,24 @@
     {
       "@type": "Article",
       "headline": "WebMCPとは？AIエージェントにサイトを「使って」もらう時代の対策",
-      "datePublished": "2026-12-08",
-      "dateModified": "2026-12-08",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-05",
       "inLanguage": "ja",
       "image": "https://geocheck.tech/og.png",
       "mainEntityOfPage": "https://geocheck.tech/column/vol5.html",
       "author": {
         "@type": "Organization",
-        "name": "GEOcheck"
+        "name": "GEOcheck編集部"
       },
       "publisher": {
         "@type": "Organization",
-        "name": "GEOcheck"
+        "name": "GEOcheck",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://geocheck.tech/logo.png",
+          "width": 512,
+          "height": 512
+        }
       }
     },
     {
@@ -78,7 +86,7 @@
 <main class="colpage article">
   <nav class="crumbs"><a href="../index.html">トップ</a> / <a href="./">GEOコラム</a> / vol.5</nav>
   <h1>WebMCPとは？AIエージェントにサイトを「使って」もらう時代の対策</h1>
-  <p class="col-date">vol.5 · 2026-12-08</p>
+  <p class="col-date">vol.5 · 2026-12-01 · <a href="../about/">GEOcheck編集部</a></p>
 
   <nav class="toc"><h3>目次</h3><ul><li><a href="#sec1">「読まれる」から「使われる」時代へ</a></li><li><a href="#sec2">WebMCPの仕組み</a></li><li><a href="#sec3">実装方法：宣言型と命令型</a></li><li><a href="#sec4">今から準備すべき理由と注意点</a></li></ul></nav>
 
@@ -153,5 +161,6 @@
 </footer>
 
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6e5761ca7372471e87014fc444d3bb07"}'></script><!-- End Cloudflare Web Analytics -->
+<script defer src="../track.js"></script>
 </body>
 </html>

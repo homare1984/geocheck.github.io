@@ -5,7 +5,9 @@ export type AnalyticsEvent =
   | "analysis_requested"
   | "analysis_completed"
   | "analysis_failed"
-  | "survey_response";
+  | "survey_response"
+  | "cta_click"
+  | "ai_referral";
 
 export interface AnalyticsEnv {
   ANALYTICS?: AnalyticsEngineDataset;

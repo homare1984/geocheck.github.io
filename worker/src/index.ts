@@ -32,7 +32,7 @@ import {
   checkGlobalQuota,
   consumeGlobalQuota,
 } from "./ratelimit";
-import { writeEvent } from "./analytics";
+import { writeEvent, type AnalyticsEvent } from "./analytics";
 
 export interface Env {
   CACHE: KVNamespace;
@@ -153,6 +153,34 @@ app.post("/api/survey", async (c) => {
   if (!answer) return err(c, 400, "invalid_url", "answer must be yes|no");
   writeEvent(c.env, "survey_response", answer);
   return c.json({ ok: true });
+});
+
+// 軽量計測イベント（CTAクリック・AI流入検知）。クォータ消費なし。
+const EVENT_ALLOWLIST: ReadonlySet<string> = new Set([
+  "cta_click",
+  "ai_referral",
+]);
+app.post("/api/event", async (c) => {
+  const ip = c.req.header("cf-connecting-ip") ?? "unknown";
+  if (!(await checkBurst(c.env, `event:${ip}`))) {
+    return c.body(null, 429);
+  }
+  // sendBeaconはtext/plainで送られるため、本文をテキストとして受けてJSON.parseする
+  let body: { event?: string; attr?: string };
+  try {
+    body = JSON.parse(await c.req.text());
+  } catch {
+    return c.body(null, 400);
+  }
+  if (!body.event || !EVENT_ALLOWLIST.has(body.event)) {
+    return c.body(null, 400);
+  }
+  writeEvent(
+    c.env,
+    body.event as AnalyticsEvent,
+    String(body.attr ?? "").slice(0, 200)
+  );
+  return c.body(null, 204);
 });
 
 app.post("/api/analyze", async (c) => {
