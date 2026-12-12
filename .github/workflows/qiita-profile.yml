@@ -1,0 +1,23 @@
+name: Update Qiita profile
+
+# Qiitaプロフィール（表示名・画像・サイトURL）をAPIで更新。手動実行専用。
+on:
+  workflow_dispatch:
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Patch authenticated_user
+        env:
+          QIITA_TOKEN: ${{ secrets.QIITA_TOKEN }}
+        run: |
+          curl -sf -X PATCH https://qiita.com/api/v2/authenticated_user \
+            -H "Authorization: Bearer $QIITA_TOKEN" \
+            -H "content-type: application/json" \
+            -d '{
+              "name": "GEOcheck",
+              "description": "AI検索対策（GEO）とAIエージェント対応（WebMCP）をまとめて無料診断。改善コードまで自動生成。",
+              "profile_image_url": "https://geocheck.tech/logo.png",
+              "website_url": "https://geocheck.tech/"
+            }' | head -c 500
