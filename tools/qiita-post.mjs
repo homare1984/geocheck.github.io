@@ -43,24 +43,36 @@ for (const file of files) {
   const endpoint = existing
     ? `https://qiita.com/api/v2/items/${existing}`
     : "https://qiita.com/api/v2/items";
-  const res = await fetch(endpoint, {
-    method: existing ? "PATCH" : "POST",
-    headers: AUTH,
-    body: JSON.stringify({
-      title: a.title,
-      body,
-      tags: TAGS,
-      private: false,
-      coediting: false,
-    }),
-  });
-  const out = await res.json().catch(() => ({}));
-  if (!res.ok) {
+  // Qiita APIはレート制限が厳しいため、429時は待ってリトライ
+  let out = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const res = await fetch(endpoint, {
+      method: existing ? "PATCH" : "POST",
+      headers: AUTH,
+      body: JSON.stringify({
+        title: a.title,
+        body,
+        tags: TAGS,
+        private: false,
+        coediting: false,
+      }),
+    });
+    out = await res.json().catch(() => ({}));
+    if (res.ok) break;
+    if (res.status === 429 && attempt < 3) {
+      console.warn(`qiita 429 for ${a.slug}, retry in 20s`);
+      await new Promise((r) => setTimeout(r, 20_000));
+      continue;
+    }
     console.error(`qiita ${res.status} for ${a.slug}: ${JSON.stringify(out).slice(0, 300)}`);
-    continue;
+    out = null;
+    break;
   }
+  if (!out) continue;
   map[a.slug] = out.id;
   console.log(`${existing ? "updated" : "posted"}: ${a.slug} -> ${out.url ?? out.id}`);
+  // 連続投稿の429回避のため記事間にインターバル
+  await new Promise((r) => setTimeout(r, 7_000));
 }
 
 writeFileSync(MAP_PATH, JSON.stringify(map, null, 2) + "\n");
