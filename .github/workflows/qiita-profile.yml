@@ -15,14 +15,15 @@ jobs:
           echo "=== GET authenticated_user ==="
           curl -s -w '\nHTTP_STATUS:%{http_code}\n' https://qiita.com/api/v2/authenticated_user \
             -H "Authorization: Bearer $QIITA_TOKEN"
-          for field in \
-            '{"name":"GEOcheck"}' \
-            '{"website_url":"https://geocheck.tech/"}' \
-            '{"description":"AI検索対策とAIエージェント対応をまとめて無料診断"}' \
-            '{"profile_image_url":"https://geocheck.tech/logo.png"}'; do
-          echo "=== PATCH $field ==="
-          curl -s -w '\nHTTP_STATUS:%{http_code}\n' -X PATCH https://qiita.com/api/v2/authenticated_user \
+          echo "=== POST private test item ==="
+          ITEM=$(curl -s -w '\nHTTP_STATUS:%{http_code}' -X POST https://qiita.com/api/v2/items \
             -H "Authorization: Bearer $QIITA_TOKEN" \
             -H "content-type: application/json" \
-            -d "$field" | head -c 300; echo
-          done
+            -d '{"title":"api test","body":"test","private":true,"tags":[{"name":"test"}]}')
+          echo "$ITEM"
+          ID=$(echo "$ITEM" | grep -o '"id":"[a-f0-9]*"' | head -1 | cut -d'"' -f4)
+          if [ -n "$ID" ]; then
+            echo "=== DELETE test item $ID ==="
+            curl -s -w '\nHTTP_STATUS:%{http_code}\n' -X DELETE "https://qiita.com/api/v2/items/$ID" \
+              -H "Authorization: Bearer $QIITA_TOKEN"
+          fi
