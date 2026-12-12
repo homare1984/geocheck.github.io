@@ -15,13 +15,14 @@ jobs:
           echo "=== GET authenticated_user ==="
           curl -s -w '\nHTTP_STATUS:%{http_code}\n' https://qiita.com/api/v2/authenticated_user \
             -H "Authorization: Bearer $QIITA_TOKEN"
-          echo "=== PATCH authenticated_user ==="
+          for field in \
+            '{"name":"GEOcheck"}' \
+            '{"website_url":"https://geocheck.tech/"}' \
+            '{"description":"AI検索対策とAIエージェント対応をまとめて無料診断"}' \
+            '{"profile_image_url":"https://geocheck.tech/logo.png"}'; do
+          echo "=== PATCH $field ==="
           curl -s -w '\nHTTP_STATUS:%{http_code}\n' -X PATCH https://qiita.com/api/v2/authenticated_user \
             -H "Authorization: Bearer $QIITA_TOKEN" \
             -H "content-type: application/json" \
-            -d '{
-              "name": "GEOcheck",
-              "description": "AI検索対策（GEO）とAIエージェント対応（WebMCP）をまとめて無料診断。改善コードまで自動生成。",
-              "profile_image_url": "https://geocheck.tech/logo.png",
-              "website_url": "https://geocheck.tech/"
-            }' | head -c 500
+            -d "$field" | head -c 300; echo
+          done
