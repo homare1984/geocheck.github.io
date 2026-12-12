@@ -1,0 +1,66 @@
+#!/usr/bin/env node
+// コラム記事を Qiita に投稿/更新。GitHub Actions または手動で実行。
+// 使い方:
+//   node tools/qiita-post.mjs web/column/vol11.html   # 指定記事のみ
+//   node tools/qiita-post.mjs --all                   # 全記事（初回シード用）
+// Secrets: QIITA_TOKEN（qiita.com/settings/applications で発行・scope: write_qiita）
+// 投稿済み記事は articles/qiita-map.json に item id を記録し、再実行時はPATCHで更新。
+
+import { writeFileSync, readFileSync, readdirSync, existsSync } from "node:fs";
+import { extractArticle } from "./lib/column-md.mjs";
+
+const TOKEN = process.env.QIITA_TOKEN;
+if (!TOKEN) {
+  console.error("QIITA_TOKEN not set, skipping");
+  process.exit(0);
+}
+const AUTH = { authorization: `Bearer ${TOKEN}`, "content-type": "application/json" };
+const MAP_PATH = "articles/qiita-map.json";
+const map = existsSync(MAP_PATH)
+  ? JSON.parse(readFileSync(MAP_PATH, "utf8"))
+  : {};
+
+let files = process.argv.slice(2);
+if (files[0] === "--all" || files.length === 0) {
+  files = readdirSync("web/column")
+    .filter((f) => /^vol\d+\.html$/.test(f))
+    .map((f) => `web/column/${f}`);
+}
+
+const TAGS = [{ name: "WebMCP" }, { name: "GEO" }, { name: "AI" }, { name: "ChatGPT" }];
+
+for (const file of files) {
+  const a = extractArticle(file);
+  if (!a) {
+    console.warn(`skip ${file}`);
+    continue;
+  }
+  const body =
+    `> 本記事は [GEOcheck](${a.url}) の転載です。\n\n${a.bodyMd}\n\n` +
+    `---\n\n**無料診断**: [GEOcheck](https://geocheck.tech/) でサイトのGEO×WebMCP対応をチェックできます。`;
+
+  const existing = map[a.slug];
+  const endpoint = existing
+    ? `https://qiita.com/api/v2/items/${existing}`
+    : "https://qiita.com/api/v2/items";
+  const res = await fetch(endpoint, {
+    method: existing ? "PATCH" : "POST",
+    headers: AUTH,
+    body: JSON.stringify({
+      title: a.title,
+      body,
+      tags: TAGS,
+      private: false,
+      coediting: false,
+    }),
+  });
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    console.error(`qiita ${res.status} for ${a.slug}: ${JSON.stringify(out).slice(0, 300)}`);
+    continue;
+  }
+  map[a.slug] = out.id;
+  console.log(`${existing ? "updated" : "posted"}: ${a.slug} -> ${out.url ?? out.id}`);
+}
+
+writeFileSync(MAP_PATH, JSON.stringify(map, null, 2) + "\n");
