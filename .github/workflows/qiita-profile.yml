@@ -12,6 +12,10 @@ jobs:
         env:
           QIITA_TOKEN: ${{ secrets.QIITA_TOKEN }}
         run: |
+          echo "=== GET authenticated_user ==="
+          curl -s -w '\nHTTP_STATUS:%{http_code}\n' https://qiita.com/api/v2/authenticated_user \
+            -H "Authorization: Bearer $QIITA_TOKEN"
+          echo "=== PATCH authenticated_user ==="
           curl -s -w '\nHTTP_STATUS:%{http_code}\n' -X PATCH https://qiita.com/api/v2/authenticated_user \
             -H "Authorization: Bearer $QIITA_TOKEN" \
             -H "content-type: application/json" \
