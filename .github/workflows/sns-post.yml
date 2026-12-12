@@ -1,4 +1,4 @@
-name: Post new column to X
+name: Post new column to SNS
 
 on:
   push:
@@ -17,11 +17,13 @@ jobs:
         run: |
           files=$(git diff --name-status HEAD~1..HEAD | awk '$1=="A" && $2 ~ /^web\/column\/vol[0-9]+\.html$/ {print $2}')
           echo "files=$files" >> "$GITHUB_OUTPUT"
-      - name: Post to X
+      - name: Post to SNS
         if: steps.new.outputs.files != ''
         env:
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
           X_API_KEY: ${{ secrets.X_API_KEY }}
           X_API_SECRET: ${{ secrets.X_API_SECRET }}
           X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
           X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
-        run: node tools/x-post.mjs ${{ steps.new.outputs.files }}
+        run: node tools/social-post.mjs ${{ steps.new.outputs.files }}
