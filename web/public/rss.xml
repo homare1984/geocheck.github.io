@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>GEOcheck コラム</title>
+    <link>https://geocheck.tech/column/</link>
+    <atom:link href="https://geocheck.tech/rss.xml" rel="self" type="application/rss+xml"/>
+    <description>AI検索対策（GEO）とAIエージェント対策（WebMCP）の実践コラム</description>
+    <language>ja</language>
+    <item>
+      <title>GEO対策（AI検索対策）とは？SEOとの違いを解説</title>
+      <link>https://geocheck.tech/column/vol1.html</link>
+      <guid isPermaLink="true">https://geocheck.tech/column/vol1.html</guid>
+      <pubDate>Sat, 28 Nov 2026 00:00:00 GMT</pubDate>
+      <description>生成AIの回答にあなたのサイトを引用・紹介してもらうための対策「GEO」。SEOとの違いと、なぜ今必要なのかを解説します。</description>
+    </item>
+    <item>
+      <title>ChatGPTに引用されるサイトの3つの特徴</title>
+      <link>https://geocheck.tech/column/vol2.html</link>
+      <guid isPermaLink="true">https://geocheck.tech/column/vol2.html</guid>
+      <pubDate>Sat, 28 Nov 2026 00:00:00 GMT</pubDate>
+      <description>AIに引用されやすいサイトには共通点があります。著者情報・見出し構造・構造化データの3要素を解説します。</description>
+    </item>
+    <item>
+      <title>AI検索対策は今日から始められる — 最初の3ステップ</title>
+      <link>https://geocheck.tech/column/vol3.html</link>
+      <guid isPermaLink="true">https://geocheck.tech/column/vol3.html</guid>
+      <pubDate>Sat, 28 Nov 2026 00:00:00 GMT</pubDate>
+      <description>専門知識は不要。まず現状を診断し、優先度の高い問題から直していく進め方を解説します。</description>
+    </item>
+    <item>
+      <title>AI診断ツールを比較 — GEOcheckの優位性とスコアの根拠</title>
+      <link>https://geocheck.tech/column/vol4.html</link>
+      <guid isPermaLink="true">https://geocheck.tech/column/vol4.html</guid>
+      <pubDate>Sat, 28 Nov 2026 00:00:00 GMT</pubDate>
+      <description>高額・要登録が一般的なGEOツールとの違い、無料・登録不要で改善コードまで出せる理由、スコア算出の仕組みを解説します。</description>
+    </item>
+    <item>
+      <title>WebMCPとは？AIエージェントにサイトを「使って」もらう時代の対策</title>
+      <link>https://geocheck.tech/column/vol5.html</link>
+      <guid isPermaLink="true">https://geocheck.tech/column/vol5.html</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+      <description>AIが読むだけの時代から、AIエージェントが操作する時代へ。宣言型属性とregisterToolによるWebMCP実装を解説します。</description>
+    </item>
+    <item>
+      <title>WebMCPのセキュリティ対策 — AIエージェントに「操作」を委任する設計原則</title>
+      <link>https://geocheck.tech/column/vol6.html</link>
+      <guid isPermaLink="true">https://geocheck.tech/column/vol6.html</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <description>ツール公開は新しい攻撃面。公開最小化・再検証・ユーザー確認・監査の4原則で安全に実装する方法を解説します。</description>
+    </item>
+    <item>
+      <title>SEO→GEO→WebMCP。AI対策のゴールポストがまた動いた</title>
+      <link>https://geocheck.tech/column/vol7.html</link>
+      <guid isPermaLink="true">https://geocheck.tech/column/vol7.html</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <description>順位・引用・操作。3つの対策の違いと、何から手をつけるべきかの優先順位を整理します。</description>
+    </item>
+    <item>
+      <title>AIが勝手にフォームを埋めにくる — registerTool実装パターン集</title>
+      <link>https://geocheck.tech/column/vol8.html</link>
+      <guid isPermaLink="true">https://geocheck.tech/column/vol8.html</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <description>検索・フォーム代行・状態参照・SPA対応の4実装パターンと、OpenAI Site toolsなど各社の対応状況を実例コード付きで。</description>
+    </item>
+    <item>
+      <title>フォームに属性を4個足すだけでAI対応完了？ — toolname全仕様の解剖</title>
+      <link>https://geocheck.tech/column/vol9.html</link>
+      <guid isPermaLink="true">https://geocheck.tech/column/vol9.html</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <description>宣言型APIの4属性を完全解剖。属性だけで済むケースと限界、命令型との使い分けを整理します。</description>
+    </item>
+    <item>
+      <title>御社のサイト、AIエージェントから「使えないサイト」認定されていませんか</title>
+      <link>https://geocheck.tech/column/vol10.html</link>
+      <guid isPermaLink="true">https://geocheck.tech/column/vol10.html</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <description>制作会社・フリーランス向け。エージェント対応チェックリスト＋実サイト事例＋Google/Microsoft/OpenAI/Anthropicの動向。</description>
+    </item>
+  </channel>
+</rss>

@@ -308,3 +308,99 @@ describe("POST /api/event", () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe("POST /mcp", () => {
+  it("initializeとtools/listに応答する", async () => {
+    const init = await SELF.fetch("https://worker/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize" }),
+    });
+    expect(init.status).toBe(200);
+    const initBody = (await init.json()) as {
+      result: { serverInfo: { name: string }; protocolVersion: string };
+    };
+    expect(initBody.result.serverInfo.name).toBe("geocheck");
+
+    const list = await SELF.fetch("https://worker/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list" }),
+    });
+    const listBody = (await list.json()) as {
+      result: { tools: Array<{ name: string }> };
+    };
+    expect(listBody.result.tools.map((t) => t.name)).toContain(
+      "analyze_website"
+    );
+  });
+
+  it("通知（idなし）は202を返す", async () => {
+    const res = await SELF.fetch("https://worker/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        method: "notifications/initialized",
+      }),
+    });
+    expect(res.status).toBe(202);
+  });
+
+  it("未知のツールは-32602、不正入力はisError", async () => {
+    const unknown = await SELF.fetch("https://worker/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 3,
+        method: "tools/call",
+        params: { name: "nope", arguments: {} },
+      }),
+    });
+    const unknownBody = (await unknown.json()) as {
+      error: { code: number };
+    };
+    expect(unknownBody.error.code).toBe(-32602);
+
+    const bad = await SELF.fetch("https://worker/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 4,
+        method: "tools/call",
+        params: { name: "analyze_website", arguments: { url: "not-a-url" } },
+      }),
+    });
+    const badBody = (await bad.json()) as {
+      result: { isError: boolean };
+    };
+    expect(badBody.result.isError).toBe(true);
+  });
+
+  it("tools/callで実際に解析が走る", async () => {
+    mockSite("mcp-site.example.com", service);
+    const res = await SELF.fetch("https://worker/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 5,
+        method: "tools/call",
+        params: {
+          name: "analyze_website",
+          arguments: { url: "https://mcp-site.example.com/" },
+        },
+      }),
+    });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      result: { content: Array<{ text: string }>; isError?: boolean };
+    };
+    expect(body.result.isError).toBeUndefined();
+    const parsed = JSON.parse(body.result.content[0].text) as AnalysisResult;
+    expect(parsed.finalUrl).toBe("https://mcp-site.example.com/");
+    expect(parsed.rules).toBeDefined();
+  });
+});

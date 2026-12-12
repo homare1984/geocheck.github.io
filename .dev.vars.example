@@ -2,3 +2,11 @@
 DEEPSEEK_API_KEY=
 TURNSTILE_SECRET=
 # ローカルでTurnstileをスキップしたい場合は TURNSTILE_SECRET を空のままにする
+
+# AI引用監視（週次cron。空なら該当エンジンはスキップ）
+OPENAI_API_KEY=
+GEMINI_API_KEY=
+# GSC週次レポート（3つ揃わないとスキップ）
+GCP_SA_JSON=
+RESEND_API_KEY=
+RESEND_TO=

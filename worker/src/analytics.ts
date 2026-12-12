@@ -7,7 +7,10 @@ export type AnalyticsEvent =
   | "analysis_failed"
   | "survey_response"
   | "cta_click"
-  | "ai_referral";
+  | "ai_referral"
+  | "mcp_call"
+  | "monitor_run"
+  | "gsc_report";
 
 export interface AnalyticsEnv {
   ANALYTICS?: AnalyticsEngineDataset;

@@ -23,6 +23,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Generate RSS
+        run: node tools/gen-rss.mjs
       - name: Build
         run: npm run build
         env:
@@ -41,3 +43,7 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: IndexNow (Bing等へ即時通知)
+        run: node tools/indexnow.mjs
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}

@@ -1,0 +1,33 @@
+name: Sync column to Zenn
+
+# コラムHTMLの変更をZenn用Markdown（articles/）に変換して自動コミット。
+# Zenn側でこのリポジトリをGitHub連携していれば公開まで自動。
+on:
+  push:
+    branches: [main]
+    paths: ["web/column/**", "tools/column-to-zenn.mjs"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate Zenn markdown
+        run: node tools/column-to-zenn.mjs
+      - name: Commit generated articles
+        run: |
+          if [ -z "$(git status --porcelain articles/)" ]; then
+            echo "no changes"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add articles/
+          git commit -m "chore: sync column articles to Zenn markdown"
+          git push
