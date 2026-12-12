@@ -44,14 +44,14 @@ for (const file of files) {
     `> 本記事は [GEOcheck](${a.url}) の転載です。\n\n${a.bodyMd}\n\n` +
     `---\n\n**無料診断**: [GEOcheck](https://geocheck.tech/) でサイトのGEO×WebMCP対応をチェックできます。`;
 
-  const existing = map[a.slug];
-  const endpoint = existing
+  let existing = map[a.slug];
+  let endpoint = existing
     ? `https://qiita.com/api/v2/items/${existing}`
     : "https://qiita.com/api/v2/items";
   // Qiita APIはレート制限が厳しいため、429時は待ってリトライ
   let out = null;
   for (let attempt = 0; attempt < 4; attempt++) {
-    const res = await fetch(endpoint, {
+    let res = await fetch(endpoint, {
       method: existing ? "PATCH" : "POST",
       headers: AUTH,
       body: JSON.stringify({
@@ -63,6 +63,15 @@ for (const file of files) {
       }),
     });
     out = await res.json().catch(() => ({}));
+    // 記録済みitemが消えている（アカウント削除等）は新規POSTに切替
+    if (res.status === 404 && existing) {
+      console.warn(`qiita 404 for ${a.slug}, falling back to new post`);
+      existing = null;
+      endpoint = "https://qiita.com/api/v2/items";
+      delete map[a.slug];
+      attempt--;
+      continue;
+    }
     if (res.ok) break;
     if (res.status === 429 && attempt < 3) {
       console.warn(`qiita 429 for ${a.slug}, retry in 20s`);
