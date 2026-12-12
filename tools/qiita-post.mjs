@@ -21,10 +21,15 @@ const map = existsSync(MAP_PATH)
   : {};
 
 let files = process.argv.slice(2);
-if (files[0] === "--all" || files.length === 0) {
+const missingOnly = files[0] === "--missing";
+if (files[0] === "--all" || missingOnly || files.length === 0) {
   files = readdirSync("web/column")
     .filter((f) => /^vol\d+\.html$/.test(f))
     .map((f) => `web/column/${f}`);
+}
+// --missing: 未投稿の記事のみ（新規アカウントの日次投稿制限を踏まえた消化用）
+if (missingOnly) {
+  files = files.filter((f) => !map[f.split("/").pop().replace(/\.html$/, "")]);
 }
 
 const TAGS = [{ name: "WebMCP" }, { name: "GEO" }, { name: "AI" }, { name: "ChatGPT" }];
@@ -66,6 +71,12 @@ for (const file of files) {
     }
     console.error(`qiita ${res.status} for ${a.slug}: ${JSON.stringify(out).slice(0, 300)}`);
     out = null;
+    // 429が続く＝日次/アカウント投稿制限。残りは次回に回す
+    if (res.status === 429) {
+      console.warn("rate-limited: 残りの記事は次回実行時に投稿します");
+      writeFileSync(MAP_PATH, JSON.stringify(map, null, 2) + "\n");
+      process.exit(0);
+    }
     break;
   }
   if (!out) continue;

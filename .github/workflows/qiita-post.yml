@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
     paths: ["web/column/vol*.html"]
+  schedule:
+    # 毎日9:30 JST: 未投稿記事を1日数本ずつ消化（Qiita新規アカウントの投稿制限対策）
+    - cron: "30 0 * * *"
   workflow_dispatch:
 
 permissions:
@@ -23,8 +26,8 @@ jobs:
       - name: Detect newly added articles
         id: new
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            files="--all"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event_name }}" = "schedule" ]; then
+            files="--missing"
           else
             files=$(git diff --name-status HEAD~1..HEAD | awk '$1=="A" && $2 ~ /^web\/column\/vol[0-9]+\.html$/ {print $2}')
           fi
