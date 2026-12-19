@@ -34,15 +34,17 @@ if (missingOnly) {
 
 const TAGS = [{ name: "WebMCP" }, { name: "GEO" }, { name: "AI" }, { name: "ChatGPT" }];
 
+// Qiitaガイドライン上、プロダクト宣伝色の強い記事は限定公開に留める
+const PRIVATE_ONLY = new Set(["vol4", "vol10"]);
+
 for (const file of files) {
   const a = extractArticle(file);
   if (!a) {
     console.warn(`skip ${file}`);
     continue;
   }
-  const body =
-    `> 本記事は [GEOcheck](${a.url}) の転載です。\n\n${a.bodyMd}\n\n` +
-    `---\n\n**無料診断**: [GEOcheck](https://geocheck.tech/) でサイトのGEO×WebMCP対応をチェックできます。`;
+  // 宣伝フッターは付けない（出典の転載注記のみ）
+  const body = `> 本記事は [GEOcheckコラム](${a.url}) の転載です。\n\n${a.bodyMd}`;
 
   let existing = map[a.slug];
   let endpoint = existing
@@ -58,7 +60,7 @@ for (const file of files) {
         title: a.title,
         body,
         tags: TAGS,
-        private: false,
+        private: PRIVATE_ONLY.has(a.slug),
         coediting: false,
       }),
     });
