@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>サイトをMCPサーバ化する — Cloudflare WorkersでAIエージェントにツールを公開した実装録 | コラム vol.11</title>
+<meta name="description" content="WebMCPはブラウザ内API、MCPサーバはネットワーク経由の公開ツール。GEOcheckがCloudflare WorkersにJSON-RPC最小実装で /mcp エンドポイントを公開した実装録。認証なし公開のクォータ設計・エラー設計・Claude Codeからの接続まで解説。">
+<link rel="canonical" href="https://geocheck.tech/column/vol11.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../logo.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="サイトをMCPサーバ化する — Cloudflare WorkersでAIエージェントにツールを公開した実装録">
+<meta property="og:description" content="JSON-RPC最小実装・クォータ設計・接続方法まで。Workersだけで動くMCPサーバの作り方。">
+<meta property="og:url" content="https://geocheck.tech/column/vol11.html">
+<meta property="og:image" content="https://geocheck.tech/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://geocheck.tech/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../src/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "サイトをMCPサーバ化する — Cloudflare WorkersでAIエージェントにツールを公開した実装録",
+      "datePublished": "2026-12-19",
+      "dateModified": "2026-12-19",
+      "inLanguage": "ja",
+      "image": "https://geocheck.tech/og.png",
+      "mainEntityOfPage": "https://geocheck.tech/column/vol11.html",
+      "author": {
+        "@type": "Organization",
+        "name": "GEOcheck編集部"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "GEOcheck",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://geocheck.tech/logo.png",
+          "width": 512,
+          "height": 512
+        }
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "トップ", "item": "https://geocheck.tech/" },
+        { "@type": "ListItem", "position": 2, "name": "コラム", "item": "https://geocheck.tech/column/" },
+        { "@type": "ListItem", "position": 3, "name": "vol.11", "item": "https://geocheck.tech/column/vol11.html" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<nav class="topnav topnav--bare">
+  <a class="brand" href="../">
+    <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#45afcc" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#45afcc"/></svg>
+    GEOcheck
+  </a>
+  <a class="nav-cta" href="../">無料で診断</a>
+</nav>
+
+<main class="colpage article">
+  <nav class="crumbs"><a href="../">トップ</a> / <a href="./">コラム</a> / vol.11</nav>
+  <h1>サイトをMCPサーバ化する — Cloudflare WorkersでAIエージェントにツールを公開した実装録</h1>
+  <p class="col-date">vol.11 · 2026-12-19 · <a href="../about/">GEOcheck編集部</a></p>
+
+  <nav class="toc"><h3>目次</h3><ul><li><a href="#sec1">WebMCPとMCPサーバは何が違うのか</a></li><li><a href="#sec2">JSON-RPC 2.0の最小実装</a></li><li><a href="#sec3">実際のコード（Workers + Hono）</a></li><li><a href="#sec4">認証なし公開を可能にする防御設計</a></li><li><a href="#sec5">エージェントからの接続</a></li><li><a href="#sec6">公開してわかったこと</a></li></ul></nav>
+
+  <div class="article-body">
+    <p>このコラムではこれまで、ブラウザ内でサイトをツール化するWebMCP（宣言型API＋registerTool）を扱ってきました。今回はその対になる話 — <strong>サイトの機能をネットワーク経由のMCPサーバとして公開する</strong>実装です。GEOcheckは実際に解析APIを <code>POST /mcp</code> として公開し、Claude Codeなどのエージェントから「analyze_website」ツールとして呼べる状態にしています。使用したのはCloudflare Workers + Hono。実装した全ノウハウを公開します。</p>
+
+    <h2 id="sec1">WebMCPとMCPサーバは何が違うのか</h2>
+    <p>同じ「サイトをツール化」でも、実現する場所が違います。</p>
+    <ul>
+      <li><strong>WebMCP（宣言型API / registerTool）</strong>：エージェントがサイトを<strong>ブラウザ内で操作</strong>するときの契約。フォームやJSの関数をツールとして宣言する。エージェントはページを開いて初めてツールを発見する</li>
+      <li><strong>MCPサーバ</strong>：エージェントが<strong>ネットワーク経由で直接呼ぶ</strong>ツール。エンドポイントのURLさえ知っていれば、ブラウザでページを開かなくても呼べる。JSON-RPC 2.0で会話する</li>
+    </ul>
+    <p>GEOcheckの例で言うと、WebMCPは「geocheck.techのページ上で診断フォームをツール化する」、MCPサーバは「geo-analyzer.workers.devの/mcpにPOSTすれば、どこからでも解析が呼べる」。両方実装すると、ブラウザ経由でもAPI経由でも同じ解析機能を提供できます。WebMCPに対応しないエージェント（Cursor・Claude Code・ChatGPT等）にも届くのがMCPサーバの強みです。</p>
+
+    <h2 id="sec2">JSON-RPC 2.0の最小実装</h2>
+    <p>MCPはJSON-RPC 2.0をStreamable HTTP上で話します。最低限必要なのはこの4メソッドだけです。</p>
+    <ul>
+      <li><code>initialize</code>：ハンドシェイク。プロトコルバージョン・サーバ情報・capabilities（何ができるか）を返す</li>
+      <li><code>ping</code>：生存確認。空のresultを返すだけ</li>
+      <li><code>tools/list</code>：公開ツールの一覧（名前・説明・inputSchema）を返す</li>
+      <li><code>tools/call</code>：ツール実行。引数を受けて結果をcontent[]で返す</li>
+    </ul>
+    <p>加えて、<strong>通知（idフィールドがないリクエスト）は202を返す</strong>というだけのルール。これだけでClaude Codeなどが「MCPサーバ」として認識します。セッション管理も不要なステートレス実装で成立します。</p>
+
+    <h2 id="sec3">実際のコード（Workers + Hono）</h2>
+    <p>実際に運用中のコードを抜粋します。まずツール定義 — inputSchemaとannotationsが重要です。</p>
+    <pre><code>const TOOLS = [{
+  name: "analyze_website",
+  description:
+    "Analyze a website for GEO (AI-search citability) and " +
+    "WebMCP (AI-agent operability) readiness. Returns scores, " +
+    "detected issues, and auto-generated improvement code.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      url: { type: "string", description: "URL of the page to analyze" },
+      html: { type: "string", description: "Raw HTML to analyze instead" },
+      refresh: { type: "boolean", description: "Bypass result cache" },
+    },
+  },
+  annotations: { readOnlyHint: true },  // ← 読み取り専用を宣言
+}];</code></pre>
+    <p>エンドポイントはHonoのハンドラでJSON-RPCをディスパッチします。</p>
+    <pre><code>export async function handleMcp(c: Context&lt;{ Bindings: Env }&gt;) {
+  let req = await c.req.json();
+
+  // 通知（idなし）は202で受理して終わり
+  if (req.id === undefined || req.id === null) return c.body(null, 202);
+
+  switch (req.method) {
+    case "initialize":
+      return c.json(rpcResult(req.id, {
+        protocolVersion: "2025-06-18",
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: { name: "geocheck", version: "1.0.0" },
+        instructions: "Call analyze_website with a URL or raw HTML.",
+      }));
+    case "ping":
+      return c.json(rpcResult(req.id, {}));
+    case "tools/list":
+      return c.json(rpcResult(req.id, { tools: TOOLS }));
+    case "tools/call": {
+      // ツール実行（下記sec4でクォータチェックを挟む）
+      const result = await runAnalysis(env, args);
+      return c.json(rpcResult(req.id, {
+        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+      }));
+    }
+    default:
+      return c.json(rpcError(req.id, -32601, `method not found`));
+  }
+}</code></pre>
+    <p>Workerのルーティングに <code>app.post("/mcp", handleMcp)</code> を足すだけで公開完了です。既存の解析パイプライン（runAnalysis）はそのまま共有 — UI用の /api/analyze とMCPで同じ処理を使い回せるのが、この設計の一番の利点です。</p>
+
+    <h2 id="sec4">認証なし公開を可能にする防御設計</h2>
+    <p>ツールを全世界に公開する場合、コストとセキュリティの対策は必須です。GEOcheckのMCPサーバではこの3層を敷いています。</p>
+    <ul>
+      <li><strong>専用の日次クォータ</strong>：MCP経由の呼び出しはサイトUIのIP制限とは別系統で、<code>quota:mcp:&lt;日付&gt;</code> のKVカウンタで日次30回に制限。超えたらJSON-RPCの-32000エラーをHTTP 429で返します。LLM呼び出しコストを「日30回」にキャップできるので、DoS的な連打でも被害が止まります。</li>
+      <li><strong>readOnlyHintで読み取り専用を宣言</strong>：エージェントに「このツールは副作用なし」を伝えるメタ情報。危険操作と読み取りを区別し、エージェント側の自動実行許可判定を通りやすくします。</li>
+      <li><strong>エラーをresult内で返す</strong>：解析失敗（取得不能・解析エラー）はHTTPエラーではなく、<code>{ content: [...], isError: true }</code> としてJSON-RPC resultで返します。エージェントは「失敗した理由」を読んで次の行動を取れるので、429/4xxをそのまま投げるより親切です。</li>
+    </ul>
+    <p>ツールが書き込み系（予約・送信など）なら、これに加えてOAuth等の認証が必須になります。今回は「解析するだけ」のツールなので、クォータ＋readOnlyHintの組み合わせで済ませられました。</p>
+
+    <h2 id="sec5">エージェントからの接続</h2>
+    <p>Claude CodeからはURLを登録するだけでツールが見えます。</p>
+    <pre><code>claude mcp add --transport http geocheck https://geo-analyzer.homare1984.workers.dev/mcp</code></pre>
+    <p>登録後、Claude Codeから「https://example.com を診断して」と言うだけで <code>analyze_website</code> が呼ばれ、スコアと改善コードが返ります。接続を試したい場合は上記URLに直接POSTしても動きます — <code>{"jsonrpc":"2.0","id":1,"method":"tools/list"}</code> を送ればツール定義が返ってきます。</p>
+
+    <h2 id="sec6">公開してわかったこと</h2>
+    <ul>
+      <li><strong>実装は思ったより薄い</strong> — 「MCPサーバ」というと重厚そうですが、POST 1本・switch 4ケースで成立します。Workersの無料枠で十分回ります</li>
+      <li><strong>dogfoodingとしての効果が大きい</strong> — 「自社サイトの解析をAIエージェントから呼べる」というのは、GEOcheckの製品価値そのものの実証になっています</li>
+      <li><strong>descriptionの質が呼ばれやすさを決める</strong> — エージェントはdescriptionを読んで「このツールを使うべきか」を判断します。何を返すか・どんな入力を取るかを具体的に書くと呼ばれやすくなります</li>
+      <li><strong>クォータは「上限を決めて公開」が正解</strong> — 認証なしの公開APIに枠を設けた設計にしておくと、悪用されても被害が上限内に留まり、安心して公開を維持できます</li>
+    </ul>
+    <p>WebMCPが「エージェントがサイトに来たとき」への対応だとしたら、MCPサーバは「サイトがエージェントに出向く」仕組みです。両方あると、サイトの機能がエージェント経由の流入の両面をカバーできます。実装コストは想像よりずっと低いので、ツールとして公開できる機能があるサービスは試す価値があります。</p>
+  </div>
+
+  <div class="article-cta">
+    <a href="../">無料でサイトを診断する →</a>
+  </div>
+  <div class="related"><h3>関連記事</h3><ul><li><a href="vol8.html"><span class="vol">vol.8</span>AIが勝手にフォームを埋めにくる — registerTool実装パターン集</a></li><li><a href="vol9.html"><span class="vol">vol.9</span>フォームに属性を4個足すだけでAI対応完了？ — toolname全仕様の解剖</a></li><li><a href="vol10.html"><span class="vol">vol.10</span>御社のサイト、AIエージェントから「使えないサイト」認定されていませんか</a></li></ul></div>
+  <a class="col-back" href="./">← コラム一覧へ</a>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand white">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#7fc8dc" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5" fill="#7fc8dc"/></svg>
+        GEOcheck
+      </span>
+      <p>AIに読まれ、使われるサイト作りの診断ツール。GEO改善からWebMCP対応コードまで自動生成。</p>
+    </div>
+    <div class="footer-col">
+      <h4>機能</h4>
+      <a href="../#analyze-form">AI診断（GEO＋WebMCP）</a>
+      <a href="../#features">コード自動生成</a>
+      <a href="../#pricing">料金プラン</a>
+    </div>
+    <div class="footer-col">
+      <h4>サポート</h4>
+      <a href="../#faq">よくある質問</a>
+      <a href="./">コラム</a>
+      <a href="../contact/">お問い合わせ</a>
+    </div>
+  </div>
+      <div class="footer-legal"><a href="../about/">運営者情報</a><a href="../terms/">利用規約</a><a href="../privacy/">プライバシーポリシー</a></div>
+  <div class="footer-copy">© 2026 GEOcheck</div>
+</footer>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6e5761ca7372471e87014fc444d3bb07"}'></script><!-- End Cloudflare Web Analytics -->
+<script defer src="../track.js"></script>
+</body>
+</html>
