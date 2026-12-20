@@ -51,9 +51,18 @@
     }
   } catch (e) {}
 
+  // ページ閲覧（/partners等の新規ページ計測用。セッション・ページごとに1回）
+  try {
+    var pvKey = "gc_pv_" + location.pathname;
+    if (!sessionStorage.getItem(pvKey)) {
+      send("page_view", location.pathname);
+      sessionStorage.setItem(pvKey, "1");
+    }
+  } catch (e) {}
+
   // 主要CTAのクリック計測
   var CTA_SELECTORS =
-    "#analyze-btn, #reanalyze-btn, #nav-cta, .nav-cta, #cta-banner-btn, .cta-simple-btn, .plan-cta-top, #report-cta-btn, .article-cta a, .col-back";
+    "#analyze-btn, #reanalyze-btn, #nav-cta, .nav-cta, #cta-banner-btn, .cta-simple-btn, .plan-cta-top, #report-cta-btn, #partners-trial-btn, .article-cta a, .col-back";
   document.addEventListener(
     "click",
     function (e) {

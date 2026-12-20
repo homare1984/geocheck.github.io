@@ -32,7 +32,8 @@ body {
 }
 
 #landing,
-#report { flex: 1; }
+#report,
+body > main { flex: 1; }
 
 .accent { color: var(--orange); }
 .squiggle {

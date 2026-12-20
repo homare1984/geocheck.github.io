@@ -44,7 +44,7 @@ const scrollToForm = (): void => {
     500
   );
 };
-document.getElementById("nav-cta")!.addEventListener("click", scrollToForm);
+document.getElementById("nav-cta")?.addEventListener("click", scrollToForm);
 document.getElementById("cta-banner-btn")!.addEventListener("click", scrollToForm);
 for (const b of document.querySelectorAll(".plan-cta-top")) {
   b.addEventListener("click", scrollToForm);

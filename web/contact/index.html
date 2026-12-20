@@ -53,6 +53,7 @@
         <option value="機能・使い方について">機能・使い方について</option>
         <option value="不具合の報告">不具合の報告</option>
         <option value="料金・プランについて">料金・プランについて</option>
+        <option value="パートナー希望（無料レポート）">パートナー希望（無料レポート）</option>
         <option value="その他">その他</option>
       </select>
     </div>
@@ -86,8 +87,8 @@
       <h4>サポート</h4>
       <a href="../#faq">よくある質問</a>
       <a href="../column/">コラム</a>
+      <a href="../partners/">制作会社・代理店の方へ</a>
       <a href="./">お問い合わせ</a>
-      <a href="../privacy/">プライバシーポリシー</a>
     </div>
   </div>
       <div class="footer-legal"><a href="../about/">運営者情報</a><a href="../terms/">利用規約</a><a href="../privacy/">プライバシーポリシー</a></div>
@@ -96,6 +97,10 @@
 
 <script>
 const FORMSPREE_ENDPOINT = "https://formspree.io/f/myewabnk";
+// ?subject=partner でパートナー件名をプリセット（/partners からの遷移用）
+if (new URLSearchParams(location.search).get("subject") === "partner") {
+  document.getElementById("cf-subject").value = "パートナー希望（無料レポート）";
+}
 const form = document.getElementById("contact-form");
 const status = document.getElementById("cf-status");
 const submitBtn = document.getElementById("cf-submit");
