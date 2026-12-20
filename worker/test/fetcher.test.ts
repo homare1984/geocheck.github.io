@@ -130,11 +130,38 @@ describe("fetchUrl", () => {
     ).rejects.toMatchObject({ code: "upstream_timeout" });
   });
 
-  it("does not retry on failure", async () => {
+  it("retries once on upstream_error", async () => {
     let calls = 0;
     const mock: typeof fetch = async () => {
       calls++;
       return htmlRes("", 500);
+    };
+    await expect(
+      fetchUrl("https://example.com/", { httpFetch: mock, dohQuery: publicDoh })
+    ).rejects.toMatchObject({ code: "upstream_error" });
+    expect(calls).toBe(2);
+  });
+
+  it("succeeds on retry after a transient failure", async () => {
+    let calls = 0;
+    const mock: typeof fetch = async () => {
+      calls++;
+      if (calls === 1) return htmlRes("", 500);
+      return htmlRes("<html><body>ok</body></html>", 200);
+    };
+    const res = await fetchUrl("https://example.com/", {
+      httpFetch: mock,
+      dohQuery: publicDoh,
+    });
+    expect(res.status).toBe(200);
+    expect(calls).toBe(2);
+  });
+
+  it("does not retry on waf_blocked", async () => {
+    let calls = 0;
+    const mock: typeof fetch = async () => {
+      calls++;
+      return htmlRes("", 403);
     };
     await expect(
       fetchUrl("https://example.com/", { httpFetch: mock, dohQuery: publicDoh })

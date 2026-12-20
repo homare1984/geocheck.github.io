@@ -146,6 +146,7 @@ app.post("/api/survey", async (c) => {
 // 軽量計測イベント（CTAクリック・AI流入検知）。クォータ消費なし。
 const EVENT_ALLOWLIST: ReadonlySet<string> = new Set([
   "cta_click",
+  "page_view",
   "ai_referral",
 ]);
 app.post("/api/event", async (c) => {

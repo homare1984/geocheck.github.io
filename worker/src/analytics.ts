@@ -7,6 +7,7 @@ export type AnalyticsEvent =
   | "analysis_failed"
   | "survey_response"
   | "cta_click"
+  | "page_view"
   | "ai_referral"
   | "mcp_call"
   | "monitor_run"

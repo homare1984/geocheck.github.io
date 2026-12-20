@@ -33,7 +33,24 @@ export interface FetcherDeps {
   userAgent?: string;
 }
 
-const USER_AGENT = "GEOcheckBot/1.0 (+https://geocheck.tech)";
+// ブラウザ相当のヘッダで取得する（GEOcheckは「ユーザーに見えるページ」を解析するツールのため）
+// 露骨なbot UAはWAF/CDNのボット判定で弾かれ診断失敗の主因になる。
+// ツール名はGEOcheck/1.0として末尾に残す（"bot"文字列を含めると弾かれるWAFが多い）
+const USER_AGENT =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
+  "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 GEOcheck/1.0 (+https://geocheck.tech)";
+const FETCH_HEADERS = {
+  "user-agent": USER_AGENT,
+  accept:
+    "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+  "accept-language": "ja,en-US;q=0.9,en;q=0.8",
+  "accept-encoding": "gzip, deflate, br",
+  "upgrade-insecure-requests": "1",
+  "sec-fetch-dest": "document",
+  "sec-fetch-mode": "navigate",
+  "sec-fetch-site": "none",
+  "sec-fetch-user": "?1",
+};
 
 export async function fetchUrl(
   rawUrl: string,
@@ -47,13 +64,47 @@ export async function fetchUrl(
   const maxRedirects = deps.maxRedirects ?? MAX_REDIRECTS;
   const ua = deps.userAgent ?? USER_AGENT;
 
-  let current: URL;
+  let parsed: URL;
   try {
-    current = new URL(rawUrl);
+    parsed = new URL(rawUrl);
   } catch {
     throw new FetchError("invalid_url", `cannot parse URL: ${rawUrl}`);
   }
 
+  // 一時的なネットワークエラー・タイムアウトは1回だけリトライ
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fetchWithRedirects(parsed, {
+        httpFetch,
+        dohQuery,
+        timeoutMs,
+        maxBytes,
+        maxRedirects,
+        ua,
+      });
+    } catch (e) {
+      const retriable =
+        e instanceof FetchError &&
+        (e.code === "upstream_error" || e.code === "upstream_timeout");
+      if (!retriable || attempt >= 1) throw e;
+      await new Promise((r) => setTimeout(r, 400));
+    }
+  }
+}
+
+async function fetchWithRedirects(
+  startUrl: URL,
+  opts: {
+    httpFetch: typeof fetch;
+    dohQuery: DohQuery;
+    timeoutMs: number;
+    maxBytes: number;
+    maxRedirects: number;
+    ua: string;
+  }
+): Promise<FetchResult> {
+  const { httpFetch, dohQuery, timeoutMs, maxBytes, maxRedirects, ua } = opts;
+  let current = startUrl;
   const redirects: string[] = [];
 
   for (let hop = 0; ; hop++) {
@@ -70,10 +121,7 @@ export async function fetchUrl(
     try {
       res = await httpFetch(current.toString(), {
         redirect: "manual",
-        headers: {
-          "user-agent": ua,
-          accept: "text/html,application/xhtml+xml",
-        },
+        headers: { ...FETCH_HEADERS, "user-agent": ua },
         signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (e) {
