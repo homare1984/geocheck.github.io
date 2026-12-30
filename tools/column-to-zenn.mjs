@@ -23,7 +23,6 @@ emoji: "${EMOJI[(a.n - 1) % EMOJI.length]}"
 type: "tech"
 topics: ["webmcp", "geo", "ai", "chatgpt"]
 published: true
-published_at: ${a.datePublished}
 ---
 
 :::message

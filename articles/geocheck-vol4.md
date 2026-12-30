@@ -4,7 +4,6 @@ emoji: "🛡️"
 type: "tech"
 topics: ["webmcp", "geo", "ai", "chatgpt"]
 published: true
-published_at: 2026-11-28
 ---
 
 :::message
