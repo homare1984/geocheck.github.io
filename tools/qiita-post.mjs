@@ -15,7 +15,7 @@ if (!TOKEN) {
   process.exit(0);
 }
 const AUTH = { authorization: `Bearer ${TOKEN}`, "content-type": "application/json" };
-const MAP_PATH = "articles/qiita-map.json";
+const MAP_PATH = "tools/qiita-map.json";
 const map = existsSync(MAP_PATH)
   ? JSON.parse(readFileSync(MAP_PATH, "utf8"))
   : {};
