@@ -3,7 +3,7 @@ title: "フォームに属性を4個足すだけでAI対応完了？ — toolnam
 emoji: "🧩"
 type: "tech"
 topics: ["webmcp", "geo", "ai", "chatgpt"]
-published: true
+published: false
 ---
 
 :::message

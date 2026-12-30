@@ -3,7 +3,7 @@ title: "SEO→GEO→WebMCP。AI対策のゴールポストがまた動いた"
 emoji: "🚀"
 type: "tech"
 topics: ["webmcp", "geo", "ai", "chatgpt"]
-published: true
+published: false
 ---
 
 :::message

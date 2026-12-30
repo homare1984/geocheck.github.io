@@ -3,7 +3,7 @@ title: "AIが勝手にフォームを埋めにくる — registerTool実装パ�
 emoji: "🔧"
 type: "tech"
 topics: ["webmcp", "geo", "ai", "chatgpt"]
-published: true
+published: false
 ---
 
 :::message

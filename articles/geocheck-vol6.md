@@ -3,7 +3,7 @@ title: "WebMCPのセキュリティ対策 — AIエージェントに「操作�
 emoji: "🧭"
 type: "tech"
 topics: ["webmcp", "geo", "ai", "chatgpt"]
-published: true
+published: false
 ---
 
 :::message
