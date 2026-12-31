@@ -3,7 +3,7 @@ title: "AI検索対策は今日から始められる — 最初の3ステップ"
 emoji: "⚙️"
 type: "tech"
 topics: ["webmcp", "geo", "ai", "chatgpt"]
-published: false
+published: true
 ---
 
 :::message

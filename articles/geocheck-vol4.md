@@ -3,7 +3,7 @@ title: "AI診断ツールを比較 — GEOcheckの優位性とスコアの根拠
 emoji: "🛡️"
 type: "tech"
 topics: ["webmcp", "geo", "ai", "chatgpt"]
-published: false
+published: true
 ---
 
 :::message

@@ -3,7 +3,7 @@ title: "WebMCPとは？AIエージェントにサイトを「使って」もら�
 emoji: "📈"
 type: "tech"
 topics: ["webmcp", "geo", "ai", "chatgpt"]
-published: false
+published: true
 ---
 
 :::message
