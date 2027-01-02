@@ -8,7 +8,7 @@ import { extractArticle } from "./lib/column-md.mjs";
 const EMOJI = ["🤖", "🔍", "⚙️", "🛡️", "📈", "🧭", "🚀", "🔧", "🧩", "📋"];
 // Zennの投稿数レートリミット（24hあたり少数）対策: 公開済みvolのみtrue。
 // 段階公開する際はここからvol番号を外してpushする。
-const UNPUBLISHED = new Set([3, 4, 5, 6, 7, 8, 9]);
+const UNPUBLISHED = new Set([6, 7, 8, 9, 12]);
 
 mkdirSync("articles", { recursive: true });
 
