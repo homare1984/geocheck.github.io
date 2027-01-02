@@ -16,7 +16,7 @@ published: false
 ## 4つの属性の全仕様
 
     
-宣言型APIで使う属性はこの4つです（すべて``関連のみ。他要素への適用は仕様にありません）。
+宣言型APIで使う属性はこの4つです（すべて`<form>`関連のみ。他要素への適用は仕様にありません）。
 
     
 
@@ -32,12 +32,14 @@ published: false
 
     
 ```
-
-  
-  
-  
-  送信
-
+<form action="/contact" method="post"
+      toolname="contact_request"
+      tooldescription="お問い合わせを送信します。氏名・メール・内容が必要です">
+  <input name="name"  toolparamdescription="お名前">
+  <input name="email" type="email" toolparamdescription="メールアドレス">
+  <textarea name="body" toolparamdescription="お問い合わせ内容"></textarea>
+  <button type="submit">送信</button>
+</form>
 ```
 
     

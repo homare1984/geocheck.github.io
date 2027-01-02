@@ -81,7 +81,7 @@ const TOOLS = [{
 
     
 ```
-export async function handleMcp(c: Context) {
+export async function handleMcp(c: Context<{ Bindings: Env }>) {
   let req = await c.req.json();
 
   // 通知（idなし）は202で受理して終わり
@@ -123,7 +123,7 @@ Workerのルーティングに `app.post("/mcp", handleMcp)` を足すだけで�
 
     
 
-      - **専用の日次クォータ**：MCP経由の呼び出しはサイトUIのIP制限とは別系統で、`quota:mcp:` のKVカウンタで日次30回に制限。超えたらJSON-RPCの-32000エラーをHTTP 429で返します。LLM呼び出しコストを「日30回」にキャップできるので、DoS的な連打でも被害が止まります。
+      - **専用の日次クォータ**：MCP経由の呼び出しはサイトUIのIP制限とは別系統で、`quota:mcp:<日付>` のKVカウンタで日次30回に制限。超えたらJSON-RPCの-32000エラーをHTTP 429で返します。LLM呼び出しコストを「日30回」にキャップできるので、DoS的な連打でも被害が止まります。
 
       - **readOnlyHintで読み取り専用を宣言**：エージェントに「このツールは副作用なし」を伝えるメタ情報。危険操作と読み取りを区別し、エージェント側の自動実行許可判定を通りやすくします。
 

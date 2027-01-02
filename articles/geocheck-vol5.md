@@ -45,7 +45,7 @@ WebMCPには2つの実装方法があります。
 
     
 
-      - **宣言型（Declarative API）**：既存の``に`toolname`・`tooldescription`・`toolautosubmit`属性を付け、各入力欄に`toolparamdescription`で説明を付ける方法。HTMLを書き換えるだけなので導入が手軽です。
+      - **宣言型（Declarative API）**：既存の`<form>`に`toolname`・`tooldescription`・`toolautosubmit`属性を付け、各入力欄に`toolparamdescription`で説明を付ける方法。HTMLを書き換えるだけなので導入が手軽です。
 
       - **命令型（Imperative API）**：`document.modelContext.registerTool({ name, description, inputSchema, execute })`でツールを登録する方法。フォームに限らず、検索実行やカート追加など**任意の操作**をツールとして公開できます。
 
@@ -55,7 +55,7 @@ WebMCPには2つの実装方法があります。
 フォーム主体のページは宣言型が最短で、リッチなUIやフォーム以外の操作は命令型が向いています。両方を併用することも可能です。
 
     
-なお宣言型APIは現在のところ``のみが対象で、リンクやボタンなど他の要素を宣言型でツール化する方法はありません。また仕様草案からは宣言型の記述が一旦削除され、Chromeのorigin trialのみで動作している状態です。フォーム以外の操作や将来の互換性を重視するなら命令型registerToolでの実装が堅実です。
+なお宣言型APIは現在のところ`<form>`のみが対象で、リンクやボタンなど他の要素を宣言型でツール化する方法はありません。また仕様草案からは宣言型の記述が一旦削除され、Chromeのorigin trialのみで動作している状態です。フォーム以外の操作や将来の互換性を重視するなら命令型registerToolでの実装が堅実です。
 
     
 ## 今から準備すべき理由と注意点
